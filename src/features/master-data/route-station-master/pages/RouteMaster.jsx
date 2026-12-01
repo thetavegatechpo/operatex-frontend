@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/RouteStationMaster/RouteStationMaster.jsx
 
@@ -24,6 +26,7 @@ import {
 } from "react-bootstrap-icons";
 
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar
     from "../../../../shared/components/SearchToolbar.jsx";
 
@@ -39,6 +42,9 @@ import ActionButtons
 
 import routeStationService
     from "../api/routeStation.service.js";
+
+// Direct lookup with a unique URL prevents stale 304 browser responses after external DB edits.
+import api from "../../../../shared/api/client.js";
 
 
 import "./RouteStationMaster.css";
@@ -194,6 +200,9 @@ function RouteStationMaster() {
         operations,
         setOperations
     ] = useState([]);
+    const [routeOperations, setRouteOperations] = useState([]);
+    const [operationLookupBusy, setOperationLookupBusy] = useState(false);
+    const [operationLookupError, setOperationLookupError] = useState('');
 
 
     // ======================================================
@@ -277,6 +286,16 @@ function RouteStationMaster() {
         setShowStepForm
     ] = useState(false);
 
+
+    // WF08 route-step mandatory parts manager.
+    const [requirementStep, setRequirementStep] = useState(null);
+    const [requirements, setRequirements] = useState([]);
+    const [requirementParts, setRequirementParts] = useState([]);
+    const [requirementBusy, setRequirementBusy] = useState(false);
+    const [requirementEditId, setRequirementEditId] = useState(null);
+    const [requirementForm, setRequirementForm] = useState({
+        part_id: '', qty_required: 1, is_mandatory: true, is_active: true
+    });
 
     const [
         showValidationConfig,
@@ -1218,26 +1237,26 @@ const loadPlants = async () => {
 
 
     const loadOperations = async () => {
-
         try {
-
-            const data =
-                await routeStationService
-                    .getOperations();
-
-
-            setOperations(
-                arrayData(data)
+            // A direct database edit does not invalidate a previously cached GET response.
+            // Force a new request URL, bypassing the browser's cached 304 response.
+            const response = await api.get(
+                "/process-master/config/operation",
+                {
+                    params: { _refresh: Date.now() },
+                    headers: {
+                        "Cache-Control": "no-cache",
+                        Pragma: "no-cache"
+                    }
+                }
             );
-
+            const data = response?.data?.data ?? response?.data ?? [];
+            setOperations(arrayData(data));
+            return arrayData(data);
+        } catch (error) {
+            showToast(getErrorMessage(error, "Unable to refresh operations."), "danger");
+            return [];
         }
-
-        catch (error) {
-
-            console.error(error);
-
-        }
-
     };
 
 
@@ -1447,6 +1466,37 @@ const loadPlants = async () => {
         ]);
 
 
+    // Route/Station's own backend resolves eligible operations in ONE database
+    // query (route_master + operation_master), instead of trusting another
+    // master API response that may be pointed at an outdated database.
+    useEffect(() => {
+        if (!stepForm.route_id || !showStepForm) {
+            setRouteOperations([]);
+            setOperationLookupError('');
+            return;
+        }
+        let alive = true;
+        setOperationLookupBusy(true);
+        setOperationLookupError('');
+        setRouteOperations([]);
+        api.get(`/route-station-master/config/route/${encodeURIComponent(stepForm.route_id)}/operations`, {
+            params: { _refresh: Date.now() },
+            headers: { 'Cache-Control': 'no-cache' }
+        }).then(response => {
+            if (!alive) return;
+            const list = response?.data?.data;
+            setRouteOperations(Array.isArray(list) ? list : []);
+            if (!Array.isArray(list) || list.length === 0) {
+                const dbName = response?.data?.source?.database_name || 'unknown';
+                setOperationLookupError(`No active operations found for this route in backend database ${dbName}. Check that the backend points to the database where operations were configured.`);
+            }
+        }).catch(error => {
+            if (!alive) return;
+            setOperationLookupError(getErrorMessage(error, 'Unable to load route operations.'));
+        }).finally(() => { if (alive) setOperationLookupBusy(false); });
+        return () => { alive = false; };
+    }, [stepForm.route_id, showStepForm]);
+
     // ======================================================
     // SELECTED STEP ROUTE
     // ======================================================
@@ -1501,32 +1551,10 @@ const loadPlants = async () => {
     // STEP OPERATIONS
     // ======================================================
 
-    const availableStepOperations =
-        useMemo(() => {
-
-            if (
-                !selectedStepRoute
-            ) {
-
-                return operations;
-
-            }
-
-
-            return operations.filter(
-                operation =>
-
-                    !operation.process_revision_id ||
-
-                    operation.process_revision_id ===
-                    selectedStepRoute.process_revision_id
-            );
-
-        }, [
-            operations,
-            selectedStepRoute
-        ]);
-
+    const availableStepOperations = useMemo(() => routeOperations.filter(operation =>
+        operation.status === 'ACTIVE' &&
+        operation.process_revision_id === selectedStepRoute?.process_revision_id
+    ), [routeOperations, selectedStepRoute]);
 
     // ======================================================
     // SELECTED STEP STATION
@@ -2312,6 +2340,8 @@ const loadPlants = async () => {
 
     const openAddStep = () => {
 
+        // Reload whenever the user starts a new step, not only at page mount.
+        void loadOperations();
         setStepEditId(null);
 
         setStepForm(
@@ -2327,6 +2357,7 @@ const loadPlants = async () => {
 
     const openEditStep = step => {
 
+        void loadOperations();
         setStepEditId(
             step.route_step_id
         );
@@ -3804,6 +3835,55 @@ const loadPlants = async () => {
     // STEP COLUMNS
     // ======================================================
 
+    const reloadRequirements = async (stepId) => {
+        const [records, parts] = await Promise.all([
+            routeStationService.getStepRequirements(stepId),
+            routeStationService.getStepRequirementParts(stepId)
+        ]);
+        setRequirements(Array.isArray(records) ? records : []);
+        setRequirementParts(Array.isArray(parts) ? parts : []);
+    };
+    const openRequirements = async (step) => {
+        setRequirementStep(step);
+        setRequirementEditId(null);
+        setRequirementForm({ part_id: '', qty_required: 1, is_mandatory: true, is_active: true });
+        setRequirementBusy(true);
+        try { await reloadRequirements(step.route_step_id); }
+        catch (e) { showToast(getErrorMessage(e, 'Cannot load part requirements'), 'danger'); }
+        finally { setRequirementBusy(false); }
+    };
+    const saveRequirement = async () => {
+        if (!requirementStep) return;
+        if (!requirementForm.part_id || !(Number(requirementForm.qty_required) > 0) ||
+            !Number.isInteger(Number(requirementForm.qty_required))) {
+            showToast('Select a part and enter a positive whole-number quantity', 'danger'); return;
+        }
+        setRequirementBusy(true);
+        try {
+            const payload = { ...requirementForm, qty_required: Number(requirementForm.qty_required) };
+            if (requirementEditId) {
+                await routeStationService.updateStepRequirement(requirementStep.route_step_id, requirementEditId, payload);
+            } else {
+                await routeStationService.createStepRequirement(requirementStep.route_step_id, payload);
+            }
+            await reloadRequirements(requirementStep.route_step_id);
+            setRequirementEditId(null);
+            setRequirementForm({ part_id: '', qty_required: 1, is_mandatory: true, is_active: true });
+            showToast('Part requirement saved');
+        } catch (e) { showToast(getErrorMessage(e, 'Unable to save part requirement'), 'danger'); }
+        finally { setRequirementBusy(false); }
+    };
+    const disableRequirement = async (row) => {
+        if (!requirementStep || !window.confirm(`Deactivate ${row.part_code}? Existing assembly history remains unchanged.`)) return;
+        setRequirementBusy(true);
+        try {
+            await routeStationService.deactivateStepRequirement(requirementStep.route_step_id, row.requirement_id);
+            await reloadRequirements(requirementStep.route_step_id);
+            showToast('Requirement deactivated');
+        } catch (e) { showToast(getErrorMessage(e, 'Unable to deactivate requirement'), 'danger'); }
+        finally { setRequirementBusy(false); }
+    };
+
     const stepColumns = [
 
         {
@@ -4232,7 +4312,7 @@ const loadPlants = async () => {
 
         <>
 
-<div className="route-station-master container-fluid">
+<div className="route-station-master container-fluid ox-master-scope">
 
             {/* =====================================================
                 TOAST
@@ -4271,32 +4351,8 @@ const loadPlants = async () => {
                 HEADER
             ===================================================== */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-
-                                Route / Station Master
-
-                            </h3>
-
-                            <small className="text-muted">
-
-                                Master Data / Route & Station Master
-
-                            </small>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Route / Station Master" subtitle="Manage routes and station sequences">
+                <MasterActionGroup>
 
                                 <Button
                                     variant="outline-primary"
@@ -4367,15 +4423,8 @@ const loadPlants = async () => {
 
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* =====================================================
@@ -4476,7 +4525,7 @@ const loadPlants = async () => {
                 ROUTE FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRouteForm
                 }
@@ -5078,7 +5127,7 @@ const loadPlants = async () => {
                 STATION CONFIG TABLE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showStationConfig
                 }
@@ -5182,7 +5231,7 @@ const loadPlants = async () => {
                 STATION ADD / EDIT FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showStationForm
                 }
@@ -5745,7 +5794,7 @@ const loadPlants = async () => {
                 STEP CONFIG TABLE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showStepConfig
                 }
@@ -5805,6 +5854,10 @@ const loadPlants = async () => {
                         renderActions={
                             step => (
 
+                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                    <Button variant="outline-primary" size="sm" onClick={() => openRequirements(step)}>
+                                        Manage Parts
+                                    </Button>
                                 <ActionButtons
                                     onEdit={() =>
                                         openEditStep(
@@ -5817,6 +5870,7 @@ const loadPlants = async () => {
                                         )
                                     }
                                 />
+                                </div>
 
                             )
                         }
@@ -5845,11 +5899,85 @@ const loadPlants = async () => {
             </Modal>
 
 
+            {/* WF08: mandatory part requirements for selected route step */}
+            <Modal className="master-data-drawer" show={Boolean(requirementStep)} onHide={() => setRequirementStep(null)} size="lg" centered backdrop="static">
+                <Modal.Header closeButton>
+                    <Modal.Title>Manage Parts — {requirementStep?.step_code}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <div className="text-muted mb-3">
+                        {requirementStep?.step_name} — Configure required parts and quantity.
+                        This does not mark parts as physically fitted.
+                    </div>
+                    <div className="table-responsive mb-3">
+                        <table className="table table-bordered table-sm align-middle">
+                            <thead><tr><th>Part</th><th>Required Qty</th><th>Mandatory</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                {requirements.length === 0 && <tr><td colSpan={5} className="text-muted text-center">No part requirements configured</td></tr>}
+                                {requirements.map(r => <tr key={r.requirement_id}>
+                                    <td>{r.part_code} — {r.part_name}</td>
+                                    <td>{r.qty_required}</td>
+                                    <td>{r.is_mandatory ? 'Yes' : 'No'}</td>
+                                    <td>{r.is_active ? 'Active' : 'Inactive'}</td>
+                                    <td><div className="d-flex gap-1">
+                                        <Button size="sm" variant="outline-primary" disabled={requirementBusy} onClick={() => {
+                                            setRequirementEditId(r.requirement_id);
+                                            setRequirementForm({part_id: r.part_id, qty_required: r.qty_required,
+                                                is_mandatory: r.is_mandatory, is_active: r.is_active});
+                                        }}>Edit</Button>
+                                        {r.is_active && <Button size="sm" variant="outline-danger" disabled={requirementBusy}
+                                            onClick={() => disableRequirement(r)}>Deactivate</Button>}
+                                    </div></td>
+                                </tr>)}
+                            </tbody>
+                        </table>
+                    </div>
+                    <h6>{requirementEditId ? 'Edit requirement' : 'Add required part'}</h6>
+                    <Row>
+                        <Col md={6}>
+                            <Form.Group className="mb-3">
+                                <Form.Label>Part *</Form.Label>
+                                <Form.Select value={requirementForm.part_id} disabled={Boolean(requirementEditId)}
+                                    onChange={e => setRequirementForm(p => ({...p, part_id: e.target.value}))}>
+                                    <option value="">Select active part</option>
+                                    {requirementParts.map(p => <option key={p.part_id} value={p.part_id}>{p.part_code} — {p.part_name}{p.mapped_models ? ` · Models: ${p.mapped_models}` : ' · No active model mapping'}</option>)}
+                                    {requirementEditId && !requirementParts.some(p => p.part_id === requirementForm.part_id) &&
+                                        <option value={requirementForm.part_id}>Existing part (inactive)</option>}
+                                </Form.Select>
+                            </Form.Group>
+                        </Col>
+                        <Col md={3}>
+                            <Form.Group className="mb-3">
+                                <Form.Label>Quantity *</Form.Label>
+                                <Form.Control type="number" min="1" step="1" value={requirementForm.qty_required}
+                                    onChange={e => setRequirementForm(p => ({...p, qty_required: e.target.value}))}/>
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                    <div className="d-flex gap-4 mb-3">
+                        <Form.Check type="checkbox" label="Mandatory" checked={requirementForm.is_mandatory}
+                            onChange={e => setRequirementForm(p => ({...p, is_mandatory: e.target.checked}))}/>
+                        <Form.Check type="checkbox" label="Active" checked={requirementForm.is_active}
+                            onChange={e => setRequirementForm(p => ({...p, is_active: e.target.checked}))}/>
+                    </div>
+                    <div className="text-muted small">Model links are displayed from existing Model Master mappings for guidance. Route-level model compatibility is not yet independently enforced; verify the selected model and part before changing an active route. Changes may affect production execution. Use test routes during commissioning.</div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setRequirementStep(null)}>Close</Button>
+                    {requirementEditId && <Button variant="outline-secondary" onClick={() => {
+                        setRequirementEditId(null); setRequirementForm({part_id: '', qty_required: 1, is_mandatory: true, is_active: true});
+                    }}>Cancel Edit</Button>}
+                    <Button disabled={requirementBusy} onClick={saveRequirement}>
+                        {requirementBusy ? 'Saving...' : requirementEditId ? 'Update Requirement' : 'Add Requirement'}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
             {/* =====================================================
                 STEP ADD / EDIT
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showStepForm
                 }
@@ -6226,6 +6354,7 @@ const loadPlants = async () => {
 
                                         </option>
 
+                                        {operationLookupBusy && <option value="" disabled>Loading operations...</option>}
                                         {
                                             availableStepOperations.map(
                                                 operation => (
@@ -6255,7 +6384,11 @@ const loadPlants = async () => {
                                             )
                                         }
 
-                                    </Form.Select>
+                                    </Form.Select> 
+                                    {operationLookupError && (
+                                        <Form.Text className="text-danger d-block">{operationLookupError}</Form.Text>
+                                    )}
+
 
                                 </Form.Group>
 
@@ -6575,7 +6708,7 @@ const loadPlants = async () => {
                 VALIDATION CONFIG TABLE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showValidationConfig
                 }
@@ -6679,7 +6812,7 @@ const loadPlants = async () => {
                 VALIDATION FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showValidationForm
                 }
@@ -7291,7 +7424,7 @@ const loadPlants = async () => {
                 RUNTIME
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRuntime
                 }
@@ -7358,7 +7491,7 @@ const loadPlants = async () => {
                 EXECUTE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showExecute
                 }
@@ -8012,7 +8145,7 @@ const loadPlants = async () => {
                 REPORT
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showReport
                 }

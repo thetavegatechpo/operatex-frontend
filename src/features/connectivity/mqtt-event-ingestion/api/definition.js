@@ -134,6 +134,7 @@ export default {
         {
           "key": "mqtt_broker_config_id",
           "type": "text",
+          "lookup": {"endpoint":"broker","id":"mqtt_broker_config_id","label":"broker_name"},
           "required": true
         },
         {
@@ -204,7 +205,7 @@ export default {
     },
     {
       "key": "rule",
-      "id": "mqtt_processing_rule_config_id",
+      "id": "mqtt_ingestion_rule_config_id",
       "fields": [
         {
           "key": "company_id",
@@ -219,6 +220,7 @@ export default {
         {
           "key": "mqtt_topic_mapping_config_id",
           "type": "text",
+          "lookup": {"endpoint":"mapping","id":"mqtt_topic_mapping_config_id","label":"mapping_name"},
           "required": true
         },
         {
@@ -309,7 +311,7 @@ export default {
     },
     {
       "key": "inbox",
-      "id": "mqtt_inbox_id",
+      "id": "mqtt_event_inbox_id",
       "columns": [
         "topic",
         "processing_status",

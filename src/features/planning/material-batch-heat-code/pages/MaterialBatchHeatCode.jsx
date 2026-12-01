@@ -1,5 +1,6 @@
-import RemoteReport from '../../../../shared/operations/RemoteReport.jsx';
-import EventJourney from '../../../../shared/operations/EventJourney.jsx';
+import { PageHead, Segmented, SearchBox, Btn } from "../../../../shared/ui/Kit.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Play as PlayIcon, Plus as PlusIcon, RefreshCw as RefreshIcon } from 'lucide-react';
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 // src/pages/MaterialBatchHeatCode/MaterialBatchHeatCode.jsx
@@ -1106,9 +1107,18 @@ const MaterialBatchHeatCode = () => {
 
   const submitExecute = (event) => {
     event.preventDefault();
-
+    // One stable key per user submission, preserved if the request fails and
+    // the operator retries. A new form after success receives a new key.
+    const key = executeForm.idempotency_key?.trim() ||
+      (typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `MES-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    if (!executeForm.idempotency_key) {
+      setExecuteForm((old) => ({ ...old, idempotency_key: key }));
+    }
     executeMutation.mutate({
       ...executeForm,
+      idempotency_key: key,
       shift_id: Number(executeForm.shift_id),
       quantity: Number(executeForm.quantity),
       batch_id: cleanNullable(executeForm.batch_id),
@@ -1155,231 +1165,45 @@ const MaterialBatchHeatCode = () => {
   return (
     <>
 
-<div className="mbhc-page">
+<div className="mbhc-page container-fluid ox-master-scope">
       <style>{`
-        .mbhc-page {
-          padding: 22px;
-          background: #f4f6fb;
-          min-height: 100vh;
-        }
-        .mbhc-card {
-          background: #ffffff;
-          border: 1px solid #e5e9f2;
-          border-radius: 12px;
-          box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
-        }
-        .mbhc-page-title {
-          margin: 0;
-          font-size: 22px;
-          font-weight: 700;
-          color: #1f2d3d;
-        }
-        .mbhc-page-subtitle {
-          margin-top: 4px;
-          color: #748094;
-          font-size: 13px;
-        }
-        .mbhc-btn-primary {
-          background: #314965 !important;
-          border-color: #314965 !important;
-          color: #ffffff !important;
-          font-weight: 600;
-        }
-        .mbhc-btn-primary:hover {
-          background: #25364e !important;
-          border-color: #25364e !important;
-        }
-        .mbhc-btn-outline {
-          background: #ffffff !important;
-          color: #314965 !important;
-          border: 1px solid #314965 !important;
-          font-weight: 600;
-        }
-        .mbhc-btn-outline:hover {
-          background: #314965 !important;
-          color: #ffffff !important;
-        }
-        .mbhc-module-tabs {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .mbhc-module-tab {
-          border: 1px solid #d9dce5;
-          background: #ffffff;
-          color: #566176;
-          font-weight: 600;
-          padding: 8px 15px;
-          border-radius: 7px;
-        }
-        .mbhc-module-tab.active {
-          border-color: #314965;
-          background: #f1f4f8;
-          color: #314965;
-        }
-        .mbhc-toolbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-        .mbhc-search-box {
-          position: relative;
-          width: 330px;
-          max-width: 100%;
-        }
-        .mbhc-search-box svg {
-          position: absolute;
-          left: 11px;
-          top: 50%;
-          transform: translateY(-50%);
-          color: #8792a5;
-        }
-        .mbhc-search-box input {
-          padding-left: 34px;
-        }
-        .mbhc-table-wrap {
-          border: 1px solid #e4e7ee;
-          border-radius: 9px;
-          overflow: auto;
-        }
-        .mbhc-table {
-          margin: 0;
-          white-space: nowrap;
-        }
-        .mbhc-table thead th {
-          background: #1c2d45;
-          color: #ffffff;
-          border-color: #1c2d45;
-          font-size: 12px;
-          font-weight: 700;
-          padding: 12px;
-        }
-        .mbhc-table tbody td {
-          vertical-align: middle;
-          padding: 11px 12px;
-          color: #364152;
-          font-size: 13px;
-        }
-        .mbhc-action-edit {
-          background: #ffffff !important;
-          border: 1px solid #314965 !important;
-          color: #314965 !important;
-          font-size: 12px;
-          font-weight: 600;
-          padding: 5px 10px;
-        }
-        .mbhc-action-edit:hover {
-          background: #314965 !important;
-          color: #ffffff !important;
-        }
-        .mbhc-empty {
+.mbhc-empty{
           color: #8a94a6 !important;
           text-align: center;
           padding: 30px !important;
         }
-        .mbhc-master-selector {
-          min-width: 210px;
-        }
-        .mbhc-stat-card {
-          border: 1px solid #e5e9f2;
-          border-radius: 10px;
-          padding: 14px;
-          background: #ffffff;
-          height: 100%;
-        }
-        .mbhc-stat-icon {
-          width: 38px;
-          height: 38px;
-          border-radius: 9px;
-          background: #f1f4f8;
-          color: #314965;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 18px;
-        }
-        .mbhc-stat-value {
-          font-size: 20px;
-          font-weight: 700;
-          color: #263449;
-        }
-        .mbhc-stat-label {
-          color: #758195;
-          font-size: 12px;
-        }
-        .mbhc-modal .modal-content {
-          border: none;
-          border-radius: 12px;
-          overflow: hidden;
-        }
-        .mbhc-modal .modal-header {
-          background: #1c2d45;
-          color: #ffffff;
-          border: none;
-        }
-        .mbhc-modal .btn-close {
-          filter: invert(1);
-        }
-        .mbhc-label {
+
+.mbhc-label{
           color: #354154;
           font-size: 12px;
           font-weight: 700;
           margin-bottom: 5px;
         }
-        .mbhc-required {
+
+.mbhc-required{
           color: #dc3545;
         }
-        .mbhc-filter-panel {
+
+.mbhc-filter-panel{
           padding: 15px;
           border: 1px solid #e5e9f2;
           border-radius: 9px;
           background: #f9fafc;
           margin-bottom: 15px;
         }
-        @media (max-width: 768px) {
-          .mbhc-page { padding: 12px; }
-          .mbhc-search-box { width: 100%; }
-          .mbhc-toolbar { align-items: stretch; }
-        }
-      `}</style>
+
+
+      
+`}</style>
 
       {/* HEADER */}
-      <Card className="mbhc-card mb-3">
-        <Card.Body>
-          <Row className="align-items-center g-3">
-            <Col lg={7}>
-              <h4 className="mbhc-page-title">Material / Batch / Heat Code</h4>
-              <div className="mbhc-page-subtitle">
-                Configure materials, batches and heat codes and track production material consumption.
-              </div>
-            </Col>
-
-            <Col lg={5}>
-              <div className="d-flex justify-content-lg-end gap-2 flex-wrap">
-                <Button className="mbhc-btn-outline" onClick={handleRefresh}>
-                  <ArrowClockwise className="me-1" />
-                  Refresh
-                </Button>
-
-                <Button
-                  className="mbhc-btn-outline"
-                  onClick={() => setActiveView(VIEW_RUNTIME)}
-                >
-                  <BarChartLine className="me-1" />
-                  Runtime
-                </Button>
-
-                <Button className="mbhc-btn-primary" onClick={openExecuteForm}>
-                  <PlayFill className="me-1" />
-                  Execute Activity
-                </Button>
-              </div>
-            </Col>
-          </Row>
-        </Card.Body>
-      </Card>
+      <PageHead crumb="PLANNING" title="Material / Batch / Heat Code" subtitle="Manage materials, batches and heat codes and track material consumption">
+                <div className="kit-head__actions">
+                    <Button className="ox-kit-add" onClick={openExecuteForm}>
+                        <PlayIcon size={15} /> Execute Activity
+                    </Button>
+                </div>
+            </PageHead>
 
       {/* ALERTS */}
       {message && (
@@ -1395,113 +1219,37 @@ const MaterialBatchHeatCode = () => {
       )}
 
       {/* SUMMARY */}
-      <Row className="g-3 mb-3">
-        <Col md={4}>
-          <div className="mbhc-stat-card">
-            <div className="d-flex align-items-center gap-3">
-              <div className="mbhc-stat-icon"><BoxSeam /></div>
-              <div>
-                <div className="mbhc-stat-value">{materials.length}</div>
-                <div className="mbhc-stat-label">Materials</div>
-              </div>
-            </div>
-          </div>
-        </Col>
-
-        <Col md={4}>
-          <div className="mbhc-stat-card">
-            <div className="d-flex align-items-center gap-3">
-              <div className="mbhc-stat-icon"><Boxes /></div>
-              <div>
-                <div className="mbhc-stat-value">{batches.length}</div>
-                <div className="mbhc-stat-label">Batches</div>
-              </div>
-            </div>
-          </div>
-        </Col>
-
-        <Col md={4}>
-          <div className="mbhc-stat-card">
-            <div className="d-flex align-items-center gap-3">
-              <div className="mbhc-stat-icon"><Fire /></div>
-              <div>
-                <div className="mbhc-stat-value">{heatCodes.length}</div>
-                <div className="mbhc-stat-label">Heat Codes</div>
-              </div>
-            </div>
-          </div>
-        </Col>
-      </Row>
-
       {/* MAIN */}
-      <Card className="mbhc-card">
+      <Card className="ox-plan-shell">
         <Card.Body>
-          <div className="mbhc-module-tabs mb-3">
-            <button
-              type="button"
-              className={`mbhc-module-tab ${activeView === VIEW_MASTER ? "active" : ""}`}
-              onClick={() => setActiveView(VIEW_MASTER)}
-            >
-              Master Configuration
-            </button>
-
-            <button
-              type="button"
-              className={`mbhc-module-tab ${activeView === VIEW_RUNTIME ? "active" : ""}`}
-              onClick={() => setActiveView(VIEW_RUNTIME)}
-            >
-              Consumption Runtime
-            </button>
+          <div className="ox-plan-views">
+            <Segmented
+              options={[{ value: VIEW_MASTER, label: "Master Configuration" }, { value: VIEW_RUNTIME, label: "Consumption Runtime" }]}
+              value={activeView}
+              onChange={setActiveView}
+            />
           </div>
 
           {/* MASTER VIEW */}
           {activeView === VIEW_MASTER && (
             <>
-              <div className="mbhc-toolbar mb-3">
-                <div className="d-flex gap-2 flex-wrap">
-                  <Form.Select
-                    className="mbhc-master-selector"
+              <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters">
+                  <Segmented
+                    size="sm"
+                    options={[{ value: MASTER_MATERIAL, label: "Material Master" }, { value: MASTER_BATCH, label: "Batch Master" }, { value: MASTER_HEAT, label: "Heat Code Master" }]}
                     value={selectedMaster}
-                    onChange={(event) => {
-                      setSelectedMaster(event.target.value);
-                      setSearchText("");
-                    }}
-                  >
-                    <option value={MASTER_MATERIAL}>Material Master</option>
-                    <option value={MASTER_BATCH}>Batch Master</option>
-                    <option value={MASTER_HEAT}>Heat Code Master</option>
-                  </Form.Select>
-
-                  <div className="mbhc-search-box">
-                    <Search />
-                    <Form.Control
-                      placeholder="Search..."
-                      value={searchText}
-                      onChange={(event) => setSearchText(event.target.value)}
-                    />
-                  </div>
+                    onChange={(value) => { setSelectedMaster(value); setSearchText(""); }}
+                  />
                 </div>
-
-                <Button
-                  className="mbhc-btn-primary"
-                  onClick={
-                    selectedMaster === MASTER_MATERIAL
-                      ? openMaterialCreate
-                      : selectedMaster === MASTER_BATCH
-                      ? openBatchCreate
-                      : openHeatCreate
-                  }
-                >
-                  <Plus className="me-1" />
-                  {selectedMaster === MASTER_MATERIAL
-                    ? "Add Material"
-                    : selectedMaster === MASTER_BATCH
-                    ? "Add Batch"
-                    : "Add Heat Code"}
-                </Button>
+                <div className="ox-kit-toolbar__right">
+                  <SearchBox value={searchText} onChange={setSearchText} placeholder="Search..." />
+                  <Btn aria-label="Refresh" onClick={handleRefresh}><RefreshIcon size={15} /></Btn>
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={selectedMaster === MASTER_MATERIAL ? openMaterialCreate : selectedMaster === MASTER_BATCH ? openBatchCreate : openHeatCreate}>{selectedMaster === MASTER_MATERIAL ? "Add Material" : selectedMaster === MASTER_BATCH ? "Add Batch" : "Add Heat Code"}</Btn>
+                </div>
               </div>
 
-              <div className="text-muted small mb-2">
+              <div className="ox-plan-meta">
                 Showing {currentCount} record(s)
               </div>
 
@@ -1510,9 +1258,9 @@ const MaterialBatchHeatCode = () => {
                   <Spinner animation="border" />
                 </div>
               ) : (
-                <div className="mbhc-table-wrap">
+                <div className="ox-plan-frame">
                   {selectedMaster === MASTER_MATERIAL && (
-                    <Table className="mbhc-table" hover>
+                    <Table className="ox-plan-grid" hover>
                       <thead>
                         <tr>
                           <th>Material Code</th>
@@ -1544,7 +1292,7 @@ const MaterialBatchHeatCode = () => {
                               <td>{safeText(row.version_no)}</td>
                               <td>
                                 <Button
-                                  className="mbhc-action-edit"
+                                  variant="outline-primary" size="sm"
                                   onClick={() => openMaterialEdit(row)}
                                 >
                                   <PencilSquare className="me-1" />
@@ -1559,7 +1307,7 @@ const MaterialBatchHeatCode = () => {
                   )}
 
                   {selectedMaster === MASTER_BATCH && (
-                    <Table className="mbhc-table" hover>
+                    <Table className="ox-plan-grid" hover>
                       <thead>
                         <tr>
                           <th>Batch No</th>
@@ -1569,6 +1317,8 @@ const MaterialBatchHeatCode = () => {
                           <th>Mfg Date</th>
                           <th>Expiry Date</th>
                           <th>Received Qty</th>
+                          <th>Consumed (OK)</th>
+                          <th>Remaining*</th>
                           <th>Status</th>
                           <th>Actions</th>
                         </tr>
@@ -1576,7 +1326,7 @@ const MaterialBatchHeatCode = () => {
                       <tbody>
                         {searchedBatches.length === 0 ? (
                           <tr>
-                            <td colSpan={9} className="mbhc-empty">
+                            <td colSpan={11} className="mbhc-empty">
                               No batch records found.
                             </td>
                           </tr>
@@ -1596,12 +1346,14 @@ const MaterialBatchHeatCode = () => {
                                 <td>{displayDate(row.manufacture_date)}</td>
                                 <td>{displayDate(row.expiry_date)}</td>
                                 <td>{safeText(row.received_qty)}</td>
+                                <td>{safeText(row.consumed_qty)}</td>
+                                <td>{safeText(row.conservative_remaining_qty)}</td>
                                 <td>
                                   <Badge bg={statusVariant(row.status)}>{safeText(row.status)}</Badge>
                                 </td>
                                 <td>
                                   <Button
-                                    className="mbhc-action-edit"
+                                    variant="outline-primary" size="sm"
                                     onClick={() => openBatchEdit(row)}
                                   >
                                     <PencilSquare className="me-1" />
@@ -1616,8 +1368,14 @@ const MaterialBatchHeatCode = () => {
                     </Table>
                   )}
 
+                  {selectedMaster === MASTER_BATCH && (
+                    <div className="small text-muted mt-2">
+                      *Remaining = received quantity minus accepted CONSUME events. This conservative view does not credit returns, adjustments, or prove physical warehouse balance. Do not use a raw-material batch as a fitted assembly part without an approved identity mapping.
+                    </div>
+                  )}
+
                   {selectedMaster === MASTER_HEAT && (
-                    <Table className="mbhc-table" hover>
+                    <Table className="ox-plan-grid" hover>
                       <thead>
                         <tr>
                           <th>Heat Code</th>
@@ -1649,7 +1407,7 @@ const MaterialBatchHeatCode = () => {
                                 </td>
                                 <td>
                                   <Button
-                                    className="mbhc-action-edit"
+                                    variant="outline-primary" size="sm"
                                     onClick={() => openHeatEdit(row)}
                                   >
                                     <PencilSquare className="me-1" />
@@ -1791,7 +1549,6 @@ const MaterialBatchHeatCode = () => {
 
                   <Col md={6} className="d-flex align-items-end gap-2">
                     <Button
-                      className="mbhc-btn-primary"
                       onClick={() => setAppliedRuntimeFilters({ ...runtimeFilters })}
                     >
                       Apply Filters
@@ -1809,8 +1566,8 @@ const MaterialBatchHeatCode = () => {
                 </Row>
               </div>
 
-              <div className="mbhc-table-wrap">
-                <EventJourney records={events} kind="material" title="Material trace activity"/><RemoteReport title="Material trace report" load={() => materialBatchHeatCodeService.getReport(appliedRuntimeFilters)}/><Table className="mbhc-table" hover>
+              <div className="ox-plan-frame">
+                <Table className="ox-plan-grid" hover>
                   <thead>
                     <tr>
                       <th>Date & Time</th>
@@ -1881,7 +1638,7 @@ const MaterialBatchHeatCode = () => {
         onHide={() => setShowMaterial(false)}
         centered
         size="lg"
-        className="mbhc-modal"
+        className="master-data-drawer ox-master-scope"
       >
         <Form onSubmit={submitMaterial}>
           <Modal.Header closeButton>
@@ -2026,7 +1783,6 @@ const MaterialBatchHeatCode = () => {
             </Button>
             <Button
               type="submit"
-              className="mbhc-btn-primary"
               disabled={materialMutation.isPending}
             >
               {materialMutation.isPending ? "Saving..." : "Save Material"}
@@ -2041,7 +1797,7 @@ const MaterialBatchHeatCode = () => {
         onHide={() => setShowBatch(false)}
         centered
         size="lg"
-        className="mbhc-modal"
+        className="master-data-drawer ox-master-scope"
       >
         <Form onSubmit={submitBatch}>
           <Modal.Header closeButton>
@@ -2210,7 +1966,6 @@ const MaterialBatchHeatCode = () => {
             </Button>
             <Button
               type="submit"
-              className="mbhc-btn-primary"
               disabled={batchMutation.isPending}
             >
               {batchMutation.isPending ? "Saving..." : "Save Batch"}
@@ -2225,7 +1980,7 @@ const MaterialBatchHeatCode = () => {
         onHide={() => setShowHeat(false)}
         centered
         size="lg"
-        className="mbhc-modal"
+        className="master-data-drawer ox-master-scope"
       >
         <Form onSubmit={submitHeat}>
           <Modal.Header closeButton>
@@ -2353,7 +2108,6 @@ const MaterialBatchHeatCode = () => {
             </Button>
             <Button
               type="submit"
-              className="mbhc-btn-primary"
               disabled={heatMutation.isPending}
             >
               {heatMutation.isPending ? "Saving..." : "Save Heat Code"}
@@ -2371,7 +2125,7 @@ const MaterialBatchHeatCode = () => {
         }}
         centered
         size="xl"
-        className="mbhc-modal"
+        className="master-data-drawer ox-master-scope"
       >
         <Form onSubmit={submitExecute}>
           <Modal.Header closeButton>
@@ -2645,8 +2399,11 @@ const MaterialBatchHeatCode = () => {
 
               {/* BATCH */}
               <Col md={4}>
-                <Form.Label className="mbhc-label">Batch</Form.Label>
+                <Form.Label className="mbhc-label">
+                  Batch {String(executeForm.event_type).toUpperCase() === "CONSUME" && <span className="mbhc-required">*</span>}
+                </Form.Label>
                 <Form.Select
+                  required={String(executeForm.event_type).toUpperCase() === "CONSUME"}
                   disabled={!executeForm.material_id}
                   value={executeForm.batch_id}
                   onChange={(event) =>
@@ -2657,10 +2414,10 @@ const MaterialBatchHeatCode = () => {
                     }))
                   }
                 >
-                  <option value="">No Batch / Not Tracked</option>
+                  <option value="">Select batch for consumption</option>
                   {executeBatches.map((item) => (
                     <option key={item.batch_id} value={item.batch_id}>
-                      {item.batch_no}
+                      {item.batch_no} (conservative remaining: {safeText(item.conservative_remaining_qty)})
                     </option>
                   ))}
                 </Form.Select>
@@ -2690,6 +2447,12 @@ const MaterialBatchHeatCode = () => {
                     </option>
                   ))}
                 </Form.Select>
+              </Col>
+
+              <Col md={12}>
+                <div className="small text-muted">
+                  For CONSUME, select an available non-expired batch. Accepted consumption must fit the conservative remaining balance. Do not use this event as evidence that a serialized part was physically fitted to an engine.
+                </div>
               </Col>
 
               {/* EVENT TYPE */}
@@ -2791,7 +2554,7 @@ const MaterialBatchHeatCode = () => {
               </Col>
 
               <Col md={12}>
-                <Form.Label className="mbhc-label">Idempotency Key</Form.Label>
+                <Form.Label className="mbhc-label">Request ID (automatically generated)</Form.Label>
                 <Form.Control
                   maxLength={150}
                   value={executeForm.idempotency_key}
@@ -2801,7 +2564,7 @@ const MaterialBatchHeatCode = () => {
                       idempotency_key: event.target.value,
                     }))
                   }
-                  placeholder="Optional external request key"
+                  placeholder="Generated automatically when you submit"
                 />
               </Col>
             </Row>
@@ -2820,7 +2583,6 @@ const MaterialBatchHeatCode = () => {
 
             <Button
               type="submit"
-              className="mbhc-btn-primary"
               disabled={executeMutation.isPending || planEntriesLoading}
             >
               {executeMutation.isPending ? "Executing..." : "Execute Activity"}

@@ -1,3 +1,5 @@
+import {PageHead,Btn,Grid,SearchBox,Segmented,StatusPill,IconBtn} from "../../../../shared/ui/Kit.jsx";
+import "../../../../shared/components/MasterDataEnterprise.css";
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 import React, {
@@ -31,6 +33,8 @@ const StationMaster = () => {
     // ==========================================
 
     const [stations, setStations] = useState([]);
+    const [searchText,setSearchText]=useState("");
+    const [statusFilter,setStatusFilter]=useState("ALL");
 
     const [loading, setLoading] = useState(false);
 
@@ -194,241 +198,23 @@ const StationMaster = () => {
 
         <>
 
-<div className="container-fluid">
-
-            <Card className="shadow-sm">
-
-                <Card.Body>
-
-                    <Row className="mb-3">
-
-                        <Col>
-
-                            <h3>
-                                Station Master
-                            </h3>
-
-                        </Col>
-
-                        <Col
-                            xs="auto"
-                            className="d-flex gap-2"
-                        >
-
-                            <Button
-                                variant="secondary"
-                                onClick={loadStations}
-                            >
-                                <ArrowClockwise />
-                                {" "}
-                                Refresh
-                            </Button>
-
-                            <Button
-                                variant="primary"
-                                onClick={openAddForm}
-                            >
-                                <Plus />
-                                {" "}
-                                Add Station
-                            </Button>
-
-                        </Col>
-
-                    </Row>
-
-                    <Row className="mb-3">
-
-                        <Col md={4}>
-
-                            <Form.Control
-                                placeholder="Search Station..."
-                            />
-
-                        </Col>
-
-                    </Row>
-
-                    <Table
-                        bordered
-                        hover
-                        responsive
-                    >
-
-                        <thead className="table-dark">
-
-                            <tr>
-
-                                <th>Station No</th>
-
-                                <th>Station Name</th>
-
-                                <th>Station Type</th>
-
-                                <th>Line</th>
-
-                                <th>Status</th>
-
-                                <th
-                                    style={{
-                                        width: "130px"
-                                    }}
-                                >
-                                    Action
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            {
-
-                                loading ?
-
-                                    (
-
-                                        <tr>
-
-                                            <td
-                                                colSpan="6"
-                                                className="text-center"
-                                            >
-
-                                                <Spinner
-                                                    animation="border"
-                                                    size="sm"
-                                                />
-
-                                            </td>
-
-                                        </tr>
-
-                                    )
-
-                                    :
-
-                                    stations.length === 0 ?
-
-                                        (
-
-                                            <tr>
-
-                                                <td
-                                                    colSpan="6"
-                                                    className="text-center"
-                                                >
-
-                                                    No Station Found
-
-                                                </td>
-
-                                            </tr>
-
-                                        )
-
-                                        :
-
-                                        stations.map(
-
-                                            (item) => (
-
-                                                <tr
-                                                    key={
-                                                        item.station_id
-                                                    }
-                                                >
-
-                                                    <td>
-                                                        {item.station_no}
-                                                    </td>
-
-                                                    <td>
-                                                        {item.station_name}
-                                                    </td>
-
-                                                    <td>
-                                                        {item.station_type}
-                                                    </td>
-
-                                                    <td>
-                                                        {item.line_name}
-                                                    </td>
-
-                                                    <td>
-
-                                                        <span
-                                                            className={`badge ${
-
-                                                                item.status ===
-                                                                    "ACTIVE"
-
-                                                                    ?
-
-                                                                    "bg-success"
-
-                                                                    :
-
-                                                                    "bg-danger"
-
-                                                                }`}
-                                                        >
-
-                                                            {item.status}
-
-                                                        </span>
-
-                                                    </td>
-
-                                                    <td>
-
-                                                        <Button
-                                                            size="sm"
-                                                            variant="warning"
-                                                            className="me-2"
-                                                            onClick={() =>
-                                                                openEditForm(
-                                                                    item
-                                                                )
-                                                            }
-                                                        >
-
-                                                            <PencilSquare />
-
-                                                        </Button>
-
-                                                        <Button
-                                                            size="sm"
-                                                            variant="danger"
-                                                            onClick={() =>
-                                                                handleDelete(
-                                                                    item.station_id
-                                                                )
-                                                            }
-                                                        >
-
-                                                            <Trash />
-
-                                                        </Button>
-
-                                                    </td>
-
-                                                </tr>
-
-                                            )
-
-                                        )
-
-                            }
-
-                        </tbody>
-
-                    </Table>
-
-                </Card.Body>
-
-            </Card>
+<div className="container-fluid ox-master-scope">
+
+            <PageHead crumb="MASTER DATA" title="Station Master" subtitle="Manage stations and their line assignments">
+                <Btn onClick={loadStations}><ArrowClockwise/> Refresh</Btn>
+                <Btn variant="solid" onClick={openAddForm}><Plus/> Add Station</Btn>
+            </PageHead>
+            <div className="ox-kit-toolbar">
+                <Segmented value={statusFilter} onChange={setStatusFilter} options={[{value:'ACTIVE',label:'Active'},{value:'INACTIVE',label:'Inactive'},{value:'ALL',label:'All'}]}/>
+                <SearchBox value={searchText} onChange={setSearchText} placeholder="Search station or line"/>
+            </div>
+            <div className="ox-kit-table">
+              <Grid loading={loading} empty="No stations found" rowKey="station_id" rows={stations.filter(item=>(statusFilter==='ALL'||String(item.status).toUpperCase()===statusFilter)&&[item.station_no,item.station_name,item.station_type,item.line_name].some(v=>String(v??'').toLowerCase().includes(searchText.toLowerCase())))}
+                columns={[{key:'station_no',label:'Station No'},{key:'station_name',label:'Station Name'},{key:'station_type',label:'Station Type'},{key:'line_name',label:'Line'},{key:'status',label:'Status',render:item=><StatusPill status={item.status}/>}]}
+                actions={item=><><IconBtn title="Edit" onClick={()=>openEditForm(item)}><PencilSquare/></IconBtn><IconBtn title="Delete" tone="danger" onClick={()=>handleDelete(item.station_id)}><Trash/></IconBtn></>}/>
+
+
+            </div>
 
             <StationModal
 

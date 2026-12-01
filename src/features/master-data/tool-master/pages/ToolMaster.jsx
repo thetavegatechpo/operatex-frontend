@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/ToolMaster/ToolMaster.jsx
 
@@ -17,6 +19,7 @@ import {
 
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -3887,7 +3890,7 @@ function ToolMaster() {
 
         <>
 
-<div className="tool-master container-fluid">
+<div className="tool-master container-fluid ox-master-scope">
 
             {/* =====================================================
                 TOAST
@@ -3926,28 +3929,8 @@ function ToolMaster() {
                 HEADER
             ===================================================== */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-                                Tool Master
-                            </h3>
-
-                            <small className="text-muted">
-                                Master Data / Tool Master
-                            </small>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Tool Master" subtitle="Manage tools and tool configuration">
+                <MasterActionGroup>
 
                                 <Button
                                     variant="outline-primary"
@@ -3990,15 +3973,8 @@ function ToolMaster() {
                                     <Plus /> Add Tool
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* =====================================================
@@ -4077,7 +4053,7 @@ function ToolMaster() {
                 TOOL FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showForm
                 }
@@ -4919,7 +4895,7 @@ function ToolMaster() {
                 LIFE CONFIG LIST
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showLifeConfig
                 }
@@ -5012,7 +4988,7 @@ function ToolMaster() {
                 LIFE FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showLifeForm
                 }
@@ -5461,7 +5437,7 @@ function ToolMaster() {
                 CALIBRATION CONFIG LIST
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCalibrationConfig
                 }
@@ -5554,7 +5530,7 @@ function ToolMaster() {
                 CALIBRATION FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCalibrationForm
                 }
@@ -6047,7 +6023,7 @@ function ToolMaster() {
                 RUNTIME
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRuntime
                 }
@@ -6109,7 +6085,7 @@ function ToolMaster() {
                 EXECUTE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showExecute
                 }
@@ -7140,7 +7116,7 @@ function ToolMaster() {
                 REPORT
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showReport
                 }

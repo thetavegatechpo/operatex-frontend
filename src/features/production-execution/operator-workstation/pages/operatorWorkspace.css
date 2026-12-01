@@ -1,0 +1,61 @@
+.ow-operator{display:grid;gap:16px;max-width:1450px;margin:0 auto}
+.ow-clean-card{border:1px solid #e1e8f2;border-radius:18px;box-shadow:none}
+.ow-clean-card .card-body{padding:20px}
+.ow-clean-card .form-label{font-size:12px;color:#476077;font-weight:700}
+.ow-clean-card .form-select,
+.ow-clean-card .form-control{border-color:#cdd9e7;min-height:43px}
+.ow-operator-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ow-operator-stats>div{padding:17px 19px;background:#fff;border:1px solid #dfe7f1;border-radius:12px;display:grid;gap:4px}
+.ow-operator-stats span{font-size:12px;color:#60758e}
+.ow-operator-stats strong{font-size:20px;color:#142e49;overflow-wrap:anywhere}
+.ow-operator-stats strong.ow-small-value{font-size:15px}
+.ow-operator-stats small{font-size:11px;color:#8290a3}
+.ow-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.ow-title-row h3{font-size:17px;font-weight:750;margin:0}
+.ow-help{color:#6b7b8f;font-size:13px}
+.ow-check-row,
+.ow-event{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e8edf3}
+.ow-check-row>div,
+.ow-event>div{flex:1;min-width:0}
+.ow-check-row strong,
+.ow-event strong{font-size:13px;display:block}
+.ow-check-row small,
+.ow-event small{font-size:11px;color:#64758d;display:block;margin-top:2px}
+.ow-check-row svg{color:#3b6995}
+.ow-readiness{background:#f3f8fc;border:1px solid #e2ebf3;padding:13px;border-radius:10px;margin:16px 0}
+.ow-readiness>div:first-child{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}
+.ow-track{height:9px;border-radius:99px;background:#dbe5ed;overflow:hidden}
+.ow-track>div{height:100%;background:#29966e;transition:width .23s}
+.ow-action-buttons{display:flex;gap:10px;margin:15px 0}
+.ow-action-buttons button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700}
+.ow-stop-reason{padding:12px;background:#fff4f2;border-radius:10px;display:grid;gap:10px}
+.ow-banner{margin-top:14px;border:1px solid #efd9a6;background:#fff9e9;color:#6b5325;border-radius:9px;padding:12px;font-size:12px}
+.ow-operator-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ow-operator-stats{grid-template-columns:1fr 1fr}
+.ow-operator-stats strong{font-size:16px}
+.ow-clean-card .card-body{padding:13px}
+.ow-action-buttons{flex-direction:column}
+.ow-track>div{transition:none}
+.ow-manage-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.ow-manage-tabs button{border:1px solid #d8e2ef;border-radius:8px;padding:10px;background:#f5f8fc;font-weight:650;color:#445c76;font-size:12px}
+.ow-manage-tabs button.active{background:#163e60;color:#fff}
+.ow-management-form{border:1px solid #d6e2ed;border-radius:11px;background:#f8fbff;padding:18px;display:grid;gap:15px;margin:12px 0 20px}
+.ow-management-form h4{font-size:14px;margin:0}
+.ow-management-form .form-label{font-size:12px;font-weight:700;color:#425a72}
+.ow-management .table th{font-size:12px;background:#f1f5fa;color:#415b76}
+.ow-management .table td{font-size:12px;vertical-align:middle}
+.ow-management .table td small{display:block;color:#74849b}
+.ow-row-actions{display:flex;gap:7px;flex-wrap:wrap}
+.ow-section-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ow-admin-advanced{padding:10px 0}
+.ow-report-stats{margin:14px 0}
+.ow-section-picks{grid-template-columns:1fr}
+/* Smart manual assembly workstation — reuses OperateX layout, no decorative animation. */
+.ow-smart-card { margin-bottom: 16px; }
+.ow-smart-input { display:flex; align-items:stretch; gap:8px; }
+.ow-smart-input .form-control { flex:1; min-width:0; min-height:45px; font-family:Montserrat,sans-serif; }
+.ow-smart-input .btn { white-space:nowrap; font-family:Montserrat,sans-serif; }
+.ow-smart-requirements { margin-top:16px; border:1px solid var(--bs-border-color,#dee2e6);border-radius:10px;padding:14px; }
+.ow-smart-requirement { display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bs-border-color,#e5e7eb); }
+.ow-smart-requirement:last-child { border-bottom:none; }
+@media(max-width:650px){.ow-smart-input {flex-wrap:wrap;} .ow-smart-input .form-control {flex-basis:100%;}}

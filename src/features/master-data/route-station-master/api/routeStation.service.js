@@ -158,6 +158,17 @@ const getSteps = async () =>
     );
 
 
+const getStepRequirements = async (stepId) => dataOnly(
+    await api.get(`${BASE_URL}/config/step/${stepId}/requirements`));
+const getStepRequirementParts = async (stepId) => dataOnly(
+    await api.get(`${BASE_URL}/config/step/${stepId}/requirement-parts`));
+const createStepRequirement = async (stepId, payload) => dataOnly(
+    await api.post(`${BASE_URL}/config/step/${stepId}/requirements`, payload));
+const updateStepRequirement = async (stepId, id, payload) => dataOnly(
+    await api.put(`${BASE_URL}/config/step/${stepId}/requirements/${id}`, payload));
+const deactivateStepRequirement = async (stepId, id) => dataOnly(
+    await api.delete(`${BASE_URL}/config/step/${stepId}/requirements/${id}`));
+
 const getValidations = async () =>
     dataOnly(
         await api.get(
@@ -405,6 +416,8 @@ const routeStationService = {
 
     getConfig,
     getSteps,
+    getStepRequirements, getStepRequirementParts, createStepRequirement,
+    updateStepRequirement, deactivateStepRequirement,
     getValidations,
     getConfigById,
     createConfig,

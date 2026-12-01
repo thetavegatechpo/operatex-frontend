@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/DeviceMaster/DeviceMaster.jsx
 
@@ -15,6 +17,7 @@ import {
 } from "react-bootstrap";
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -659,7 +662,7 @@ function DeviceMaster() {
     return (
         <>
 
-<div className="device-master container-fluid">
+<div className="device-master container-fluid ox-master-scope">
             <Toast
                 show={toast.show}
                 onClose={hideToast}
@@ -672,15 +675,8 @@ function DeviceMaster() {
                 <Toast.Body className="text-white">{toast.message}</Toast.Body>
             </Toast>
 
-            <Card className="shadow-sm border-0 mb-4">
-                <Card.Body>
-                    <Row className="align-items-center g-3">
-                        <Col>
-                            <h3 className="mb-1">Device Master</h3>
-                            <small className="text-muted">Master Data / Device Master</small>
-                        </Col>
-                        <Col xs="auto">
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Device Master" subtitle="Manage devices, protocols and gateways">
+                <MasterActionGroup>
                                 <Button variant="outline-primary" onClick={() => { loadProtocols(); setShowProtocolConfig(true); }}>
                                     Protocol Config
                                 </Button>
@@ -690,11 +686,8 @@ function DeviceMaster() {
                                 <Button variant="primary" onClick={openAddModal}>
                                     <Plus /> Add Device
                                 </Button>
-                            </div>
-                        </Col>
-                    </Row>
-                </Card.Body>
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
             <SearchToolbar
                 searchText={searchText}
@@ -722,7 +715,7 @@ function DeviceMaster() {
                 )}
             />
 
-            <Modal show={showForm} onHide={() => { resetForm(); setShowForm(false); }} centered backdrop="static" size="xl">
+            <Modal className="master-data-drawer" show={showForm} onHide={() => { resetForm(); setShowForm(false); }} centered backdrop="static" size="xl">
                 <Modal.Header closeButton>
                     <Modal.Title>{editId ? "Update Device" : "Create Device"}</Modal.Title>
                 </Modal.Header>
@@ -917,7 +910,7 @@ function DeviceMaster() {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showProtocolConfig} onHide={() => setShowProtocolConfig(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showProtocolConfig} onHide={() => setShowProtocolConfig(false)} centered size="xl">
                 <Modal.Header closeButton><Modal.Title>Protocol Configuration</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <div className="d-flex justify-content-end mb-3">
@@ -933,7 +926,7 @@ function DeviceMaster() {
                 <Modal.Footer><Button variant="secondary" onClick={() => setShowProtocolConfig(false)}>Close</Button></Modal.Footer>
             </Modal>
 
-            <Modal show={showProtocolForm} onHide={() => { setShowProtocolForm(false); setProtocolForm(protocolInitialState); }} centered backdrop="static" size="lg">
+            <Modal className="master-data-drawer" show={showProtocolForm} onHide={() => { setShowProtocolForm(false); setProtocolForm(protocolInitialState); }} centered backdrop="static" size="lg">
                 <Modal.Header closeButton><Modal.Title>Add Protocol</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -995,7 +988,7 @@ function DeviceMaster() {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showGatewayConfig} onHide={() => setShowGatewayConfig(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showGatewayConfig} onHide={() => setShowGatewayConfig(false)} centered size="xl">
                 <Modal.Header closeButton><Modal.Title>Gateway Configuration</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <div className="d-flex justify-content-end mb-3">
@@ -1011,7 +1004,7 @@ function DeviceMaster() {
                 <Modal.Footer><Button variant="secondary" onClick={() => setShowGatewayConfig(false)}>Close</Button></Modal.Footer>
             </Modal>
 
-            <Modal show={showGatewayForm} onHide={() => { setShowGatewayForm(false); setGatewayForm(gatewayInitialState); }} centered backdrop="static" size="lg">
+            <Modal className="master-data-drawer" show={showGatewayForm} onHide={() => { setShowGatewayForm(false); setGatewayForm(gatewayInitialState); }} centered backdrop="static" size="lg">
                 <Modal.Header closeButton><Modal.Title>Add Gateway</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1049,13 +1042,13 @@ function DeviceMaster() {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showRuntime} onHide={() => setShowRuntime(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showRuntime} onHide={() => setShowRuntime(false)} centered size="xl">
                 <Modal.Header closeButton><Modal.Title>Device Runtime / Health History</Modal.Title></Modal.Header>
                 <Modal.Body><DataTable columns={runtimeColumns} data={runtimeData} loading={loading} emptyMessage="No Device Health Events Found" /></Modal.Body>
                 <Modal.Footer><Button variant="secondary" onClick={() => setShowRuntime(false)}>Close</Button></Modal.Footer>
             </Modal>
 
-            <Modal show={showExecute} onHide={() => setShowExecute(false)} centered backdrop="static" size="lg">
+            <Modal className="master-data-drawer" show={showExecute} onHide={() => setShowExecute(false)} centered backdrop="static" size="lg">
                 <Modal.Header closeButton><Modal.Title>Execute Device Health Event</Modal.Title></Modal.Header>
                 <Modal.Body>
                     <Form>
@@ -1089,7 +1082,7 @@ function DeviceMaster() {
                 </Modal.Footer>
             </Modal>
 
-            <Modal show={showReport} onHide={() => setShowReport(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showReport} onHide={() => setShowReport(false)} centered size="xl">
                 <Modal.Header closeButton><Modal.Title>Device Report</Modal.Title></Modal.Header>
                 <Modal.Body><DataTable columns={reportColumns} data={reportData} loading={loading} emptyMessage="No Device Report Data Found" /></Modal.Body>
                 <Modal.Footer><Button variant="secondary" onClick={() => setShowReport(false)}>Close</Button></Modal.Footer>

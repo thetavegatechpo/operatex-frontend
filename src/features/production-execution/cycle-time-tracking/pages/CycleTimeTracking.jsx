@@ -1,6 +1,9 @@
-import ExecutionReport from '../../../../shared/operations/ExecutionReport.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import CycleRun from '../../../../shared/design/CycleRun.jsx';
+import { PageHead, Btn, SearchBox } from "../../../../shared/ui/Kit.jsx";
+import RuntimeInsights from "../../../../shared/components/RuntimeInsights.jsx";
+import ConfigFlow from "../../../../shared/components/ConfigFlow.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Settings2 as ConfigIcon, Play as PlayIcon, Plus as PlusIcon } from 'lucide-react';
+
 
 
 import Table from '../../../../shared/components/SmartTable.jsx';
@@ -50,7 +53,6 @@ import cycleTimeTrackingService, {
     executeCycleTime,
     exportCycleTimeReport,
     getCycleTimeMaster,
-    getCycleTimeReport,
     getCycleTimeRuntime,
     softDeleteCycleTimeConfig,
     updateCycleTimeConfig
@@ -63,7 +65,6 @@ import cycleTimeTrackingService, {
 
 const VIEW_CONFIG = "CONFIG";
 const VIEW_RUNTIME = "RUNTIME";
-const VIEW_REPORT = "REPORT";
 
 
 // ============================================================
@@ -1002,8 +1003,9 @@ const CycleTimeTracking = () => {
         setActiveView
     ] =
         useState(
-            VIEW_CONFIG
+            VIEW_RUNTIME
         );
+    const [configOpen, setConfigOpen] = useState(false);
 
 
     const [
@@ -2277,47 +2279,6 @@ const CycleTimeTracking = () => {
 
 
     // ========================================================
-    // REPORT QUERY
-    // ========================================================
-
-    const reportQuery =
-        useQuery({
-
-            queryKey: [
-                "cycle-time",
-                "report",
-                appliedFilters
-            ],
-
-            queryFn:
-                () =>
-                    getCycleTimeReport(
-                        appliedFilters
-                    ),
-
-            enabled:
-                activeView ===
-                VIEW_REPORT
-        });
-
-
-    const reportRows =
-        cycleTimeTrackingService
-            .getEventRows(
-                reportQuery
-                    .data
-                    ?.data
-            );
-
-
-    const reportMeta =
-        reportQuery
-            .data
-            ?.meta ||
-        {};
-
-
-    // ========================================================
     // REFRESH MODULE
     // ========================================================
 
@@ -3021,11 +2982,6 @@ const CycleTimeTracking = () => {
                     activeView ===
                     VIEW_RUNTIME
                         ? runtimeQuery.refetch()
-                        : Promise.resolve(),
-
-                    activeView ===
-                    VIEW_REPORT
-                        ? reportQuery.refetch()
                         : Promise.resolve()
                 ]);
 
@@ -3086,203 +3042,40 @@ const CycleTimeTracking = () => {
         <>
 
 
-<div className="ct-page">
+<div className="ct-page container-fluid ox-master-scope">
 
             <style>{`
-
-                .ct-page {
-                    min-height: 100vh;
-                    padding: 22px;
-                    background: #f4f6fb;
-                }
-
-                .ct-card {
-                    background: #ffffff;
-                    border: 1px solid #e5e9f2;
-                    border-radius: 12px;
-                    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
-                }
-
-                .ct-title {
-                    margin: 0;
-                    font-size: 22px;
-                    font-weight: 700;
-                    color: #1f2d3d;
-                }
-
-                .ct-subtitle {
-                    margin-top: 4px;
-                    color: #748094;
-                    font-size: 13px;
-                }
-
-                .ct-btn-primary {
-                    background: #314965 !important;
-                    border-color: #314965 !important;
-                    color: white !important;
-                    font-weight: 600;
-                }
-
-                .ct-btn-primary:hover {
-                    background: #25364e !important;
-                    border-color: #25364e !important;
-                }
-
-                .ct-btn-outline {
-                    background: white !important;
-                    border: 1px solid #314965 !important;
-                    color: #314965 !important;
-                    font-weight: 600;
-                }
-
-                .ct-btn-outline:hover {
-                    background: #314965 !important;
-                    color: white !important;
-                }
-
-                .ct-tabs {
-                    display: flex;
-                    gap: 8px;
-                    flex-wrap: wrap;
-                }
-
-                .ct-tab {
-                    border: 1px solid #d9dce5;
-                    background: white;
-                    color: #566176;
-                    font-weight: 600;
-                    padding: 8px 15px;
-                    border-radius: 7px;
-                }
-
-                .ct-tab.active {
-                    background: #f1f4f8;
-                    border-color: #314965;
-                    color: #314965;
-                }
-
-                .ct-stat {
-                    height: 100%;
-                    padding: 14px;
-                    border: 1px solid #e5e9f2;
-                    border-radius: 10px;
-                    background: white;
-                }
-
-                .ct-stat-icon {
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 9px;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    background: #f1f4f8;
-                    color: #314965;
-                    font-size: 18px;
-                }
-
-                .ct-stat-value {
-                    font-size: 20px;
-                    font-weight: 700;
-                    color: #263449;
-                }
-
-                .ct-stat-label {
-                    color: #758195;
-                    font-size: 12px;
-                }
-
-                .ct-table-wrap {
-                    overflow: auto;
-                    border: 1px solid #e4e7ee;
-                    border-radius: 9px;
-                }
-
-                .ct-table {
-                    margin: 0;
-                    white-space: nowrap;
-                }
-
-                .ct-table thead th {
-                    background: #1c2d45;
-                    color: white;
-                    border-color: #1c2d45;
-                    padding: 12px;
-                    font-size: 12px;
-                }
-
-                .ct-table tbody td {
-                    vertical-align: middle;
-                    padding: 11px 12px;
-                    color: #364152;
-                    font-size: 13px;
-                }
-
-                .ct-empty {
+.ct-empty{
                     padding: 30px !important;
                     color: #8a94a6 !important;
                     text-align: center;
                 }
 
-                .ct-search {
-                    position: relative;
-                    width: 350px;
-                    max-width: 100%;
-                }
-
-                .ct-search svg {
-                    position: absolute;
-                    top: 50%;
-                    left: 11px;
-                    transform: translateY(-50%);
-                    color: #8792a5;
-                }
-
-                .ct-search input {
-                    padding-left: 35px;
-                }
-
-                .ct-label {
+.ct-label{
                     color: #354154;
                     font-size: 12px;
                     font-weight: 700;
                     margin-bottom: 5px;
                 }
 
-                .ct-required {
+.ct-required{
                     color: #dc3545;
                 }
 
-                .ct-modal .modal-content {
-                    border: none;
-                    border-radius: 12px;
-                    overflow: hidden;
-                }
-
-                .ct-modal .modal-header {
-                    background: #1c2d45;
-                    color: white;
-                    border: none;
-                }
-
-                .ct-modal .btn-close {
-                    filter: invert(1);
-                }
-
-                .ct-context {
+.ct-context{
                     padding: 13px;
                     border: 1px solid #f1cebc;
                     border-radius: 9px;
                     background: #f6f8fa;
                 }
 
-                .ct-context-value {
+.ct-context-value{
                     margin-top: 2px;
                     font-weight: 600;
                     color: #263449;
                 }
 
-                .ct-filter {
+.ct-filter{
                     padding: 15px;
                     background: #f9fafc;
                     border: 1px solid #e5e9f2;
@@ -3290,100 +3083,24 @@ const CycleTimeTracking = () => {
                     margin-bottom: 15px;
                 }
 
-                .ct-signal-option-note {
-                    font-size: 11px;
-                    color: #7b8798;
-                }
 
-                @media (max-width: 768px) {
 
-                    .ct-page {
-                        padding: 12px;
-                    }
-
-                    .ct-search {
-                        width: 100%;
-                    }
-                }
-
-            `}</style>
+            
+`}</style>
 
 
             {/* =================================================
                 HEADER
             ================================================== */}
 
-            <Card className="ct-card mb-3">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col lg={7}>
-
-                            <h4 className="ct-title">
-                                Cycle Time Tracking
-                            </h4>
-
-                            <div className="ct-subtitle">
-                                Measure actual production cycle duration
-                                against the standard cycle configured for
-                                each machine and process.
-                            </div>
-
-                        </Col>
-
-
-                        <Col lg={5}>
-
-                            <div className="d-flex justify-content-lg-end flex-wrap gap-2">
-
-                                <Button
-                                    className="ct-btn-outline"
-                                    onClick={
-                                        handleRefresh
-                                    }
-                                >
-                                    <ArrowClockwise className="me-1" />
-
-                                    Refresh
-                                </Button>
-
-
-                                <Button
-                                    className="ct-btn-outline"
-                                    onClick={() =>
-                                        setActiveView(
-                                            VIEW_RUNTIME
-                                        )
-                                    }
-                                >
-                                    <BarChartLine className="me-1" />
-
-                                    Runtime
-                                </Button>
-
-
-                                <Button
-                                    className="ct-btn-primary"
-                                    onClick={
-                                        openExecute
-                                    }
-                                >
-                                    <PlayFill className="me-1" />
-
-                                    Record Cycle
-                                </Button>
-
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <PageHead crumb="PRODUCTION EXECUTION" title="Cycle Time Tracking" subtitle="Measure actual cycle time against the standard cycle of each machine and process">
+                <div className="kit-head__actions">
+                    <Btn onClick={() => setConfigOpen(true)} icon={<ConfigIcon size={15} />}>Configuration</Btn>
+                    <Button className="ox-kit-add" onClick={openExecute}>
+                        <PlayIcon size={15} /> Record Cycle
+                    </Button>
+                </div>
+            </PageHead>
 
 
             {/* =================================================
@@ -3425,259 +3142,49 @@ const CycleTimeTracking = () => {
             {/* =================================================
                 SUMMARY
             ================================================== */}
-
-            <Row className="g-3 mb-3">
-
-                <Col md={3}>
-
-                    <div className="ct-stat">
-
-                        <div className="d-flex gap-3 align-items-center">
-
-                            <div className="ct-stat-icon">
-                                <Stopwatch />
-                            </div>
-
-                            <div>
-
-                                <div className="ct-stat-value">
-                                    {
-                                        configRows.length
-                                    }
-                                </div>
-
-                                <div className="ct-stat-label">
-                                    Total Configurations
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ct-stat">
-
-                        <div className="d-flex gap-3 align-items-center">
-
-                            <div className="ct-stat-icon">
-                                <CheckCircleFill />
-                            </div>
-
-                            <div>
-
-                                <div className="ct-stat-value">
-                                    {
-                                        activeConfigCount
-                                    }
-                                </div>
-
-                                <div className="ct-stat-label">
-                                    Active Configurations
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ct-stat">
-
-                        <div className="d-flex gap-3 align-items-center">
-
-                            <div className="ct-stat-icon">
-                                <Speedometer2 />
-                            </div>
-
-                            <div>
-
-                                <div className="ct-stat-value">
-                                    {
-                                        startEndCount
-                                    }
-                                </div>
-
-                                <div className="ct-stat-label">
-                                    PLC Start / End
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ct-stat">
-
-                        <div className="d-flex gap-3 align-items-center">
-
-                            <div className="ct-stat-icon">
-                                <ClockHistory />
-                            </div>
-
-                            <div>
-
-                                <div className="ct-stat-value">
-                                    {
-                                        manualApiCount
-                                    }
-                                </div>
-
-                                <div className="ct-stat-label">
-                                    Manual / API
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-            </Row>
-
-
-            {/* =================================================
+      {/* =================================================
                 MAIN CARD
             ================================================== */}
 
-            <Card className="ct-card">
+            <Card className="ox-plan-shell">
 
                 <Card.Body>
 
                     {/* TABS */}
 
-                    <div className="ct-tabs mb-3">
-
-                        <button
-                            type="button"
-                            className={
-                                `ct-tab ${
-                                    activeView ===
-                                    VIEW_CONFIG
-                                        ? "active"
-                                        : ""
-                                }`
-                            }
-                            onClick={() =>
-                                setActiveView(
-                                    VIEW_CONFIG
-                                )
-                            }
-                        >
-                            Configuration
-                        </button>
-
-
-                        <button
-                            type="button"
-                            className={
-                                `ct-tab ${
-                                    activeView ===
-                                    VIEW_RUNTIME
-                                        ? "active"
-                                        : ""
-                                }`
-                            }
-                            onClick={() =>
-                                setActiveView(
-                                    VIEW_RUNTIME
-                                )
-                            }
-                        >
-                            Runtime
-                        </button>
-
-
-                        <button
-                            type="button"
-                            className={
-                                `ct-tab ${
-                                    activeView ===
-                                    VIEW_REPORT
-                                        ? "active"
-                                        : ""
-                                }`
-                            }
-                            onClick={() =>
-                                setActiveView(
-                                    VIEW_REPORT
-                                )
-                            }
-                        >
-                            Report
-                        </button>
-
-                    </div>
+                    
 
 
                     {/* =================================================
                         CONFIGURATION
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_CONFIG && (
+                    <Modal show={configOpen} onHide={() => setConfigOpen(false)} size="xl" centered className="master-data-drawer ox-master-scope ox-plan-wide">
+          <Modal.Header closeButton><Modal.Title>Configuration</Modal.Title></Modal.Header>
+          <Modal.Body>
+            <ConfigFlow steps={[
+              { key: "config", title: "Cycle configuration", hint: "Standard cycle, signals and mode per machine and process", count: configRows.length, type: "config" },
+              { key: "record", title: "Record cycle", hint: "Manual or API entry of a completed cycle", type: "action" },
+              { key: "monitor", title: "Monitor runtime", hint: "Charts and event log on this page", type: "view" }
+            ]} active="config" onSelect={(key) => { if (key === "record") { setConfigOpen(false); openExecute(); } if (key === "monitor") setConfigOpen(false); }} />
+            {
+                        configOpen && (
 
                             <>
 
-                                <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-
-                                    <div className="ct-search">
-
-                                        <Search />
-
-                                        <Form.Control
-                                            placeholder="Search machine, process, signal code, mode..."
-                                            value={
-                                                searchText
-                                            }
-                                            onChange={
-                                                event =>
-                                                    setSearchText(
-                                                        event.target.value
-                                                    )
-                                            }
-                                        />
-
-                                    </div>
+                                <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters" />
+                <div className="ox-kit-toolbar__right">
+                  <SearchBox value={searchText} onChange={setSearchText} placeholder="Search machine, process, signal code, mode..." />
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={openCreateConfig}>Add Cycle Configuration</Btn>
+                </div>
+              </div>
 
 
-                                    <Button
-                                        className="ct-btn-primary"
-                                        onClick={
-                                            openCreateConfig
-                                        }
-                                    >
-                                        <Plus className="me-1" />
-
-                                        Add Cycle Configuration
-                                    </Button>
-
-                                </div>
-
-
-                                <div className="ct-table-wrap">
+                                <div className="ox-plan-frame">
 
                                     <Table
-                                        className="ct-table"
+                                        className="ox-plan-grid"
                                         hover
                                     >
 
@@ -3986,7 +3493,7 @@ const CycleTimeTracking = () => {
 
                                                                                 <Button
                                                                                     size="sm"
-                                                                                    className="ct-btn-outline"
+                                                                                    variant="outline-primary"
                                                                                     onClick={() =>
                                                                                         openEditConfig(
                                                                                             row
@@ -4037,19 +3544,32 @@ const CycleTimeTracking = () => {
                             </>
                         )
                     }
+          </Modal.Body>
+        </Modal>
 
 
                     {/* =================================================
                         RUNTIME
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_RUNTIME && (
-
-                            <>
-
-                                <CycleFilterPanel
+                    <RuntimeInsights
+            rows={runtimeRows}
+            loading={runtimeQuery.isFetching}
+            refreshing={runtimeQuery.isFetching}
+            title="Cycle events"
+            timeOf={(r) => r.end_ts}
+            dims={[
+              { key: "machine", label: "Machine", get: (r) => { const m = machineMap.get(String(r.machine_id)); return m ? machineLabel(m) : r.machine_id; } },
+              { key: "process", label: "Process", get: (r) => { const p = processMap.get(String(r.process_id)); return p ? processLabel(p) : r.process_id; } },
+              { key: "shift", label: "Shift", get: (r) => (r.shift_id == null ? null : `Shift ${r.shift_id}`) },
+              { key: "source", label: "Source", get: (r) => r.source_system }
+            ]}
+            statusOf={(r) => r.result_status}
+            statusLabel="Result"
+            metric={{ label: "Cycle time", get: (r) => r.cycle_time_ms, format: formatMs, agg: "avg" }}
+            onRefresh={handleRefresh}
+            onExport={handleExport}
+            filtersNode={<CycleFilterPanel
                                     filters={
                                         filters
                                     }
@@ -4086,278 +3606,15 @@ const CycleTimeTracking = () => {
                                             filterInitialState
                                         );
                                     }}
-                                />
+                                />}
+          >
+            {(rows) => <CycleEventTable rows={rows} machineMap={machineMap} processMap={processMap} loading={false} />}
+          </RuntimeInsights>
 
 
-                                <CycleRun records={runtimeRows} machineMap={machineMap} processMap={processMap}/>
-<CycleEventTable
-                                    rows={
-                                        runtimeRows
-                                    }
+                    
 
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    processMap={
-                                        processMap
-                                    }
-
-                                    loading={
-                                        runtimeQuery.isFetching
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
-
-
-                    {/* =================================================
-                        REPORT
-                    ================================================== */}
-
-                    {
-                        activeView ===
-                        VIEW_REPORT && (
-
-                            <>
-
-                                <CycleFilterPanel
-                                    filters={
-                                        filters
-                                    }
-
-                                    setFilters={
-                                        setFilters
-                                    }
-
-                                    companies={
-                                        companies
-                                    }
-
-                                    machines={
-                                        machines
-                                    }
-
-                                    processes={
-                                        processes
-                                    }
-
-                                    onApply={() =>
-                                        setAppliedFilters({
-                                            ...filters
-                                        })
-                                    }
-
-                                    onClear={() => {
-
-                                        setFilters(
-                                            filterInitialState
-                                        );
-
-                                        setAppliedFilters(
-                                            filterInitialState
-                                        );
-                                    }}
-                                />
-
-
-                                <Row className="g-3 mb-3">
-
-                                    <Col md={3}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Total Cycles
-                                            </div>
-
-                                            <div className="ct-stat-value">
-                                                {
-                                                    Number(
-                                                        reportMeta.total_cycles ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Average Cycle
-                                            </div>
-
-                                            <div className="ct-stat-value">
-                                                {
-                                                    formatMs(
-                                                        reportMeta.average_cycle_ms ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Minimum Cycle
-                                            </div>
-
-                                            <div className="ct-stat-value">
-                                                {
-                                                    formatMs(
-                                                        reportMeta.minimum_cycle_ms ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Maximum Cycle
-                                            </div>
-
-                                            <div className="ct-stat-value">
-                                                {
-                                                    formatMs(
-                                                        reportMeta.maximum_cycle_ms ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={4}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Within Standard
-                                            </div>
-
-                                            <div className="ct-stat-value text-success">
-                                                {
-                                                    Number(
-                                                        reportMeta.within_standard_count ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={4}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Above Standard
-                                            </div>
-
-                                            <div className="ct-stat-value text-warning">
-                                                {
-                                                    Number(
-                                                        reportMeta.above_standard_count ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={4}>
-
-                                        <div className="ct-stat">
-
-                                            <div className="ct-stat-label">
-                                                Within Standard %
-                                            </div>
-
-                                            <div className="ct-stat-value">
-
-                                                {
-                                                    Number(
-                                                        reportMeta.within_standard_percent ||
-                                                        0
-                                                    ).toFixed(2)
-                                                }%
-
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-                                </Row>
-
-
-                                <div className="d-flex justify-content-end mb-3">
-
-                                    <Button
-                                        className="ct-btn-outline"
-                                        onClick={
-                                            handleExport
-                                        }
-                                    >
-                                        Export CSV
-                                    </Button>
-
-                                </div>
-
-
-                                <ExecutionReport records={reportRows} kind="cycle" machineMap={machineMap} processMap={processMap}/><CycleEventTable
-                                    rows={
-                                        reportRows
-                                    }
-
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    processMap={
-                                        processMap
-                                    }
-
-                                    loading={
-                                        reportQuery.isFetching
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
+                    
 
                 </Card.Body>
 
@@ -4385,7 +3642,7 @@ const CycleTimeTracking = () => {
 
                 backdrop="static"
 
-                className="ct-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -5430,8 +4687,6 @@ const CycleTimeTracking = () => {
                         <Button
                             type="submit"
 
-                            className="ct-btn-primary"
-
                             disabled={
                                 configMutation.isPending
                             }
@@ -5471,7 +4726,7 @@ const CycleTimeTracking = () => {
 
                 backdrop="static"
 
-                className="ct-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -6375,8 +5630,6 @@ const CycleTimeTracking = () => {
                         <Button
                             type="submit"
 
-                            className="ct-btn-primary"
-
                             disabled={
                                 executeMutation.isPending
                             }
@@ -6781,7 +6034,6 @@ const CycleFilterPanel = ({
 
 
                 <Button
-                    className="ct-btn-primary"
 
                     onClick={
                         onApply
@@ -6809,11 +6061,11 @@ const CycleEventTable = ({
     loading
 }) => (
 
-    <div className="ct-table-wrap">
+    <div className="ox-plan-frame">
 
         <Table
             hover
-            className="ct-table"
+            className="ox-plan-grid"
         >
 
             <thead>

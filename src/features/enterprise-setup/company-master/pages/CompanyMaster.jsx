@@ -1,4 +1,10 @@
+import EnterpriseModal from "../../shared/EnterpriseModal.jsx";
+import EnterpriseConfigHub from "../../shared/EnterpriseConfigHub.jsx";
+import { PageHead, Btn } from "../../shared/ui/Kit.jsx";
+import { Plus as EsPlus } from "react-bootstrap-icons";
+/* eslint-disable no-unused-vars */
 import "../../EnterpriseSetupClean.css";
+import "../../EnterpriseSetupPro.css";
 import Table from '../../../../shared/components/SmartTable.jsx';
 
 // src/pages/CompanyMaster/CompanyMaster.jsx
@@ -11,7 +17,6 @@ import React, {
 import {
     Card,
     Button,
-    Modal,
     Form,
     Row,
     Col,
@@ -32,7 +37,7 @@ import {
     Search,
     X
 } from "react-bootstrap-icons";
-import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
+import EsSearch from "../../shared/EsSearch.jsx";
 
 import companyService from "../api/company.service.js";
 
@@ -42,6 +47,9 @@ import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
 
 import ActionButtons from "../../../../shared/components/ActionButtons.jsx";
+import "../../shared/EnterpriseSetupUnified.css";
+
+const Modal = EnterpriseModal;
 
 function CompanyMaster() {
 
@@ -696,7 +704,7 @@ status={row.status}
 
         <>
 
-<div className="company-master container-fluid">
+<div className="company-master container-fluid master-page es-enterprise-page">
 
             {/* ========================================= */}
 
@@ -740,91 +748,17 @@ status={row.status}
 
             {/* ========================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-
-                                Company Master
-
-                            </h3>
-
-                            <small className="text-muted">
-
-                                Enterprise Setup /
-
-                                Company Master
-
-                            </small>
-
-                        </Col>
-
-                        <Col
-
-                            xs="auto"
-
-                        >
-
-                            <Button
-
-                                variant="primary"
-
-                                onClick={
-
-                                    openAddModal
-
-                                }
-
-                            >
-
-                                
-
-                                {" "}
-
-                                Add Company
-
-                            </Button>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <PageHead crumb="Enterprise Setup" title="Company Master" subtitle="Manage the companies configured in your manufacturing workspace.">
+                 
+                <Btn variant="solid" icon={<EsPlus size={17} />} onClick={openAddModal}>Add Company</Btn>
+            </PageHead>
 
             {/* ========================================= */}
 
             {/* Toolbar */}
 
             {/* ========================================= */}
-<SearchToolbar
-
-    searchText={searchText}
-
-    onSearch={setSearchText}
-
-    showStatus={false}
-    status={statusFilter}
-
-    onStatusChange={setStatusFilter}
-
-    onRefresh={loadCompanies}
-
-     showExecute={false}
-    showRuntime={false}
-
-
-    
-
-    onExport={exportCompany}
-
-/>
+<EsSearch value={searchText} onChange={setSearchText} placeholder="Search company..." />
            
                         {/* ========================================= */}
             {/* Company Table */}
@@ -850,12 +784,6 @@ showDelete={false}
 onExecute={false}
 
 onRuntime={false}
-
-
-
-
-onExport={exportCompany}
-
 />
 
 )}

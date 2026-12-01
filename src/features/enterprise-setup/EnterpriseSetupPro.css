@@ -1,0 +1,59 @@
+/* OperateX Enterprise Setup – same visual language as shared/ui/Kit.css, applied to
+   the remaining pages (Company, Plant/Shop, Line, User-Role-Permission, Module Enablement)
+   until each is rebuilt on the Kit. Tokens: --ox-* from operatex-theme.css. */
+.master-page,.opx-module-page{
+  --k-brand:var(--ox-brand,#e2561f);--k-grad:var(--ox-brand-grad-btn,linear-gradient(135deg,#f58a2b,#e2561f 55%,#d33f18));
+  --k-bg:var(--ox-surface-2,#faf8f6);--k-card:var(--ox-surface,#fff);--k-soft:var(--ox-surface-3,#f1eeea);
+  --k-text:var(--ox-text,#1c2430);--k-mute:var(--ox-muted,#7a8696);--k-line:var(--ox-border,#e6e1da);--k-ease:var(--ox-ease,cubic-bezier(.22,1,.36,1))}
+@keyframes k-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes k-row{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.master-page>*,.opx-module-page>*{animation:k-rise .6s var(--k-ease) both}
+.master-page>*:nth-child(2),.opx-module-page>*:nth-child(2){animation-delay:.08s}
+.master-page>*:nth-child(3),.opx-module-page>*:nth-child(3){animation-delay:.16s}
+.master-page>*:nth-child(n+4){animation-delay:.24s}
+.master-page h3,.opx-module-page h2{font-size:28px!important;font-weight:800!important;letter-spacing:-.03em;color:var(--k-text)!important}
+.master-page .card,.opx-module-card,.opx-module-page .opx-module-header{background:var(--k-card)!important;border:1px solid var(--k-line)!important;border-radius:20px!important;box-shadow:none!important}
+.master-page .btn,.opx-module-page .btn{height:40px;border-radius:12px;font-weight:600;font-size:13px;transition:transform .2s var(--k-ease),box-shadow .25s}
+.master-page .btn:hover,.opx-module-page .btn:hover{transform:translateY(-2px)}
+.master-page .btn-primary,.opx-module-page .btn-primary{background:var(--k-grad)!important;border:0!important;color:#fff!important;box-shadow:0 10px 24px -10px rgba(226,86,31,.7)}
+.master-page .btn-outline-secondary,.master-page .btn-outline-primary{background:transparent;border-color:var(--k-line);color:var(--k-text)}
+.master-page .form-control,.master-page .form-select,.modal .form-control,.modal .form-select{height:42px;border-radius:12px;border:1px solid var(--k-line);background:var(--k-bg);color:var(--k-text)}
+.master-page .form-control:focus,.master-page .form-select:focus,.modal .form-control:focus,.modal .form-select:focus{border-color:var(--k-brand);box-shadow:0 0 0 4px rgba(226,86,31,.12);background:var(--k-card)}
+.master-page .table-responsive{background:var(--k-card);border:1px solid var(--k-line);border-radius:20px;overflow:hidden}
+.master-page .table{--bs-table-bg:transparent;--bs-table-color:var(--k-text);margin:0}
+.master-page .table thead th{background:var(--k-card)!important;color:var(--k-mute)!important;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:13px 16px;border-bottom:1px solid var(--k-line)!important}
+.master-page .table tbody td{padding:14px 16px;border-color:var(--k-line)}
+.master-page .table tbody tr{animation:k-row .5s var(--k-ease) both;transition:background .2s}
+.master-page .table tbody tr:hover{background:var(--k-bg)!important}
+.master-page .table tbody tr:nth-child(2){animation-delay:.04s}.master-page .table tbody tr:nth-child(3){animation-delay:.08s}.master-page .table tbody tr:nth-child(4){animation-delay:.12s}.master-page .table tbody tr:nth-child(5){animation-delay:.16s}.master-page .table tbody tr:nth-child(n+6){animation-delay:.2s}
+.master-page .badge{border-radius:999px;padding:5px 11px;font-weight:700;font-size:11.5px}
+.master-page .nav-tabs,.master-page .nav-pills{border:0;gap:6px;background:var(--k-soft);padding:4px;border-radius:12px;display:inline-flex}
+.master-page .nav-link{border:0;border-radius:9px;color:var(--k-mute);font-weight:600;font-size:12.5px;padding:7px 16px;transition:all .25s var(--k-ease)}
+.master-page .nav-link.active{background:var(--k-card);color:var(--k-text);box-shadow:0 2px 8px rgba(28,36,48,.12)}
+.modal-backdrop.show{backdrop-filter:blur(3px);opacity:.4}
+.modal.fade .modal-dialog{transform:translateY(24px) scale(.97);transition:transform .4s var(--k-ease)}.modal.show .modal-dialog{transform:none}
+.modal-content{background:var(--k-card,#fff);color:var(--k-text,#1c2430);border:1px solid var(--k-line,#e6e1da);border-radius:22px;overflow:hidden}
+.modal-header,.modal-footer{background:var(--k-bg,#faf8f6);border-color:var(--k-line,#e6e1da)}
+.opx-module-grid .opx-module-card{animation:k-rise .6s var(--k-ease) both;transition:transform .3s var(--k-ease),box-shadow .3s}
+.opx-module-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px -18px rgba(28,36,48,.35)!important}
+.opx-module-page .form-check-input{width:2.6em;height:1.4em;cursor:pointer}.opx-module-page .form-check-input:checked{background-color:var(--k-brand);border-color:var(--k-brand)}
+@media(prefers-reduced-motion:reduce){.master-page *,.opx-module-page *,.modal *{animation:none!important;transition:none!important}}
+
+/* Unified Enterprise Setup layout: same header, table treatment and density as Shift Master. */
+.es-enterprise-page,.opx-module-page{max-width:1560px;margin:0 auto;padding:6px 4px 40px;color:var(--k-text)}
+.es-enterprise-page .kit-head,.opx-module-page .kit-head{margin-bottom:22px}
+.es-enterprise-page .kit-head h1,.opx-module-page .kit-head h1{font-size:30px!important;font-weight:800!important;color:var(--k-text)!important}
+.es-enterprise-page .kit-head__actions .kit-btn{white-space:nowrap}
+.es-enterprise-page .es-tablebar{position:relative;z-index:1;margin:0;padding:16px 20px;background:var(--k-card);border:1px solid var(--k-line);border-radius:20px 20px 0 0;border-bottom:0}
+.es-enterprise-page .es-tablebar+.card,.es-enterprise-page .es-tablebar+.table-responsive,.es-enterprise-page .es-tablebar+.datatable-container{border-radius:0 0 20px 20px!important;margin-top:0!important}
+.es-enterprise-page .table-responsive{border-color:var(--k-line);background:var(--k-card);overflow-x:auto}
+.es-enterprise-page .table thead.table-dark,.es-enterprise-page .table thead.table-dark th{background:var(--k-card)!important;color:var(--k-mute)!important}
+.es-enterprise-page .table.table-striped>tbody>tr:nth-of-type(odd)>*{--bs-table-bg-type:transparent}
+.es-enterprise-page .table.table-hover>tbody>tr:hover>*{--bs-table-bg-state:var(--k-bg)}
+.es-enterprise-page .table th,.es-enterprise-page .table td{vertical-align:middle}
+.es-enterprise-page .card{box-shadow:none!important}
+.es-enterprise-page .btn-primary{background:var(--k-grad)!important;border-color:transparent!important}
+.es-enterprise-page .card:has(> .card-body > .table-responsive){overflow:hidden}
+.opx-module-page{padding-top:6px!important}
+.opx-module-page .opx-module-header{border:0!important;background:transparent!important}
+@media(max-width:750px){.es-enterprise-page .kit-head,.opx-module-page .kit-head{align-items:flex-start}.es-enterprise-page .kit-head__actions{width:100%}.es-enterprise-page .es-tablebar{padding:12px}.es-enterprise-page .es-search{width:100%}}

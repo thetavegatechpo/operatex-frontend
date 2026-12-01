@@ -1,9 +1,7 @@
-import useLiveRefresh from '../../../../shared/operations/useLiveRefresh.js';
-import LiveSync from '../../../../shared/operations/LiveSync.jsx';
-import OperationsLaunch from '../../../../shared/operations/OperationsLaunch.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import PlanningBoard from '../../../../shared/operations/PlanningBoard.jsx';
-import DateBoard from '../../../../shared/design/DateBoard.jsx';
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
+import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
+import "../../../../shared/components/PlanningModule.css";
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 import React, { useMemo, useState } from "react";
@@ -58,494 +56,13 @@ const PLAN_SOURCES = [
 ============================================================ */
 
 const styles = `
-
-.production-plan-page {
-    width: 100%;
-    padding: 24px 28px;
-    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
-}
-
-
-/* ============================================================
-   HEADER
-============================================================ */
-
-.pp-header {
-    background: #ffffff;
-    border-radius: 15px;
-    border: 1px solid #ececf4;
-    box-shadow: 0 5px 20px rgba(24, 29, 52, 0.06);
-    padding: 23px 25px;
-    margin-bottom: 26px;
-    position: relative;
-    overflow: hidden;
-}
-
-.pp-header::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    background: linear-gradient(
-        180deg,
-        #314965,
-        #17c7d9
-    );
-}
-
-.pp-header-title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-    color: #171f3c;
-}
-
-.pp-breadcrumb {
-    margin-top: 5px;
-    color: #7d849e;
-    font-size: 13px;
-}
-
-.pp-header-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-
-/* ============================================================
-   HEADER OUTLINE BUTTONS
-   SAME STYLE AS PRODUCTION ORDER
-============================================================ */
-
-.pp-outline-button {
-    height: 42px !important;
-    padding: 0 17px !important;
-
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 7px !important;
-
-    background: #ffffff !important;
-
-    border: 1px solid #314965 !important;
-
-    color: #314965 !important;
-
-    border-radius: 8px !important;
-
-    font-size: 13px !important;
-    font-weight: 700 !important;
-
-    box-shadow: none !important;
-
-    transition: all 0.18s ease !important;
-}
-
-.pp-outline-button:hover,
-.pp-outline-button:focus,
-.pp-outline-button:active {
-    background: #f6f8fa !important;
-
-    border-color: #314965 !important;
-
-    color: #314965 !important;
-
-    box-shadow: 0 4px 12px rgba(103, 87, 245, 0.10) !important;
-}
-
-
-/* ============================================================
-   ADD BUTTON
-============================================================ */
-
-.pp-add-button {
-    height: 42px !important;
-    padding: 0 18px !important;
-
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-
-    border: 1px solid #314965 !important;
-
-    color: #ffffff !important;
-
-    background: linear-gradient(
-        135deg,
-        #314965,
-        #314965
-    ) !important;
-
-    border-radius: 8px !important;
-
-    font-size: 13px !important;
-    font-weight: 700 !important;
-
-    box-shadow:
-        0 6px 16px
-        rgba(103, 87, 245, 0.20) !important;
-
-    transition: all 0.18s ease !important;
-}
-
-.pp-add-button:hover,
-.pp-add-button:focus,
-.pp-add-button:active {
-    color: #ffffff !important;
-
-    border-color: #5c4be9 !important;
-
-    background: linear-gradient(
-        135deg,
-        #5f50e8,
-        #715bea
-    ) !important;
-
-    box-shadow:
-        0 7px 18px
-        rgba(103, 87, 245, 0.28) !important;
-}
-
-
-/* ============================================================
-   TOOLBAR
-============================================================ */
-
-.pp-toolbar {
-    background: #ffffff;
-
-    border: 1px solid #ececf4;
-
-    box-shadow:
-        0 5px 18px
-        rgba(24, 29, 52, 0.05);
-
-    border-radius: 14px;
-
-    margin-bottom: 27px;
-
-    padding: 20px 22px;
-
-    position: relative;
-
-    overflow: hidden;
-}
-
-.pp-toolbar::before {
-    content: "";
-
-    position: absolute;
-
-    left: 0;
-    top: 0;
-    bottom: 0;
-
-    width: 4px;
-
-    background: linear-gradient(
-        180deg,
-        #314965,
-        #14c7d8
-    );
-}
-
-.pp-search-wrapper {
-    position: relative;
-    display: flex;
-    width: 100%;
-}
-
-.pp-search-icon {
-    width: 48px;
-    min-width: 48px;
-
-    border: 1px solid #dfe2ed;
-    border-right: 0;
-
-    border-radius:
-        9px 0 0 9px;
-
-    background: #f8f9fc;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    color: #8b92aa;
-
-    font-size: 18px;
-}
-
-.pp-search-input {
-    border-radius:
-        0 9px 9px 0 !important;
-
-    border-color:
-        #dfe2ed !important;
-
-    height: 47px;
-
-    box-shadow: none !important;
-}
-
-.pp-status-filter {
-    height: 47px;
-
-    border-radius: 9px;
-
-    border-color: #dfe2ed;
-
-    font-size: 13px;
-}
-
-.pp-toolbar-actions {
-    display: flex;
-
-    align-items: center;
-
-    justify-content: flex-end;
-
-    gap: 9px;
-}
-
-
-/* ============================================================
-   TOOLBAR BUTTONS
-   WHITE BACKGROUND LIKE PRODUCTION ORDER
-============================================================ */
-
-.pp-tool-button {
-    width: 47px !important;
-    height: 45px !important;
-
-    padding: 0 !important;
-
-    border-radius: 9px !important;
-
-    background: #ffffff !important;
-
-    display: inline-flex !important;
-
-    align-items: center !important;
-
-    justify-content: center !important;
-
-    font-size: 16px !important;
-
-    box-shadow: none !important;
-
-    transition: all 0.18s ease !important;
-}
-
-
-/* REFRESH */
-
-.pp-refresh-button {
-    background: #ffffff !important;
-
-    border:
-        1px solid
-        #dfe3ec !important;
-
-    color:
-        #7e879b !important;
-}
-
-.pp-refresh-button:hover,
-.pp-refresh-button:focus,
-.pp-refresh-button:active {
-    background:
-        #f7f8fa !important;
-
-    border-color:
-        #cfd4df !important;
-
-    color:
-        #626b7d !important;
-}
-
-
-/* EXECUTE */
-
-.pp-execute-button {
-    background:
-        #ffffff !important;
-
-    border:
-        1px solid
-        #21a66b !important;
-
-    color:
-        #15935b !important;
-}
-
-.pp-execute-button:hover,
-.pp-execute-button:focus,
-.pp-execute-button:active {
-    background:
-        #f1fbf6 !important;
-
-    border-color:
-        #16965d !important;
-
-    color:
-        #12814f !important;
-}
-
-
-/* RUNTIME */
-
-.pp-runtime-button {
-    background:
-        #ffffff !important;
-
-    border:
-        1px solid
-        #f0ae13 !important;
-
-    color:
-        #eba800 !important;
-}
-
-.pp-runtime-button:hover,
-.pp-runtime-button:focus,
-.pp-runtime-button:active {
-    background:
-        #fffaf0 !important;
-
-    border-color:
-        #e4a100 !important;
-
-    color:
-        #d59700 !important;
-}
-
-
-/* REPORT */
-
-.pp-report-button {
-    background:
-        #ffffff !important;
-
-    border:
-        1px solid
-        #765fff !important;
-
-    color:
-        #6856f6 !important;
-}
-
-.pp-report-button:hover,
-.pp-report-button:focus,
-.pp-report-button:active {
-    background:
-        #f6f8fa !important;
-
-    border-color:
-        #6856f6 !important;
-
-    color:
-        #5a48ea !important;
-}
-
-
-/* EXPORT */
-
-.pp-export-button {
-    background:
-        #ffffff !important;
-
-    border:
-        1px solid
-        #515761 !important;
-
-    color:
-        #333942 !important;
-}
-
-.pp-export-button:hover,
-.pp-export-button:focus,
-.pp-export-button:active {
-    background:
-        #f6f7f8 !important;
-
-    border-color:
-        #343942 !important;
-
-    color:
-        #242930 !important;
-}
-
-
-/* ============================================================
-   TABLE
-============================================================ */
-
-.pp-table-card {
-    background: #ffffff;
-
-    border-radius: 14px;
-
-    overflow: hidden;
-
-    box-shadow:
-        0 6px 22px
-        rgba(24, 29, 52, 0.05);
-}
-
-.pp-table {
-    margin: 0;
-}
-
-.pp-table thead th {
-    background: #25325a;
-
-    color: #ffffff;
-
-    border: 0;
-
-    padding: 15px 13px;
-
-    font-size: 12px;
-
-    font-weight: 800;
-
-    white-space: nowrap;
-
-    vertical-align: middle;
-}
-
-.pp-table tbody td {
-    padding: 13px;
-
-    border-color: #edf0f5;
-
-    font-size: 13px;
-
-    color: #31384d;
-
-    vertical-align: middle;
-}
-
-.pp-table tbody tr:hover {
-    background: #fafaff;
-}
-
-.pp-plan-no {
+.pp-plan-no{
     color: #344cc5;
 
     font-weight: 700;
 }
 
-.pp-empty {
+.pp-empty{
     text-align: center;
 
     padding: 40px !important;
@@ -553,13 +70,7 @@ const styles = `
     color: #8b92a7 !important;
 }
 
-
-/* ============================================================
-   ACTION BUTTONS
-   SAME OUTLINE STYLE AS PRODUCTION ORDER
-============================================================ */
-
-.pp-action-button {
+.pp-action-button{
     width: 37px !important;
     height: 37px !important;
 
@@ -582,62 +93,7 @@ const styles = `
     transition: all 0.18s ease !important;
 }
 
-.pp-edit-button {
-    background:
-        #ffffff !important;
-
-    color:
-        #314965 !important;
-
-    border:
-        1px solid
-        #c65b30 !important;
-}
-
-.pp-edit-button:hover,
-.pp-edit-button:focus,
-.pp-edit-button:active {
-    background:
-        #f6f4ff !important;
-
-    color:
-        #5c49ef !important;
-
-    border-color:
-        #6753f5 !important;
-}
-
-.pp-delete-button {
-    background:
-        #ffffff !important;
-
-    color:
-        #ef5360 !important;
-
-    border:
-        1px solid
-        #ef5360 !important;
-}
-
-.pp-delete-button:hover,
-.pp-delete-button:focus,
-.pp-delete-button:active {
-    background:
-        #fff5f6 !important;
-
-    color:
-        #dc3e4b !important;
-
-    border-color:
-        #e24451 !important;
-}
-
-
-/* ============================================================
-   STATUS
-============================================================ */
-
-.pp-status {
+.pp-status{
     display: inline-flex;
 
     align-items: center;
@@ -659,104 +115,27 @@ const styles = `
     font-weight: 800;
 }
 
-.pp-status.pending {
+.pp-status.pending{
     background: #f0a500;
 }
 
-.pp-status.completed {
+.pp-status.completed{
     background: #18a66b;
 }
 
-.pp-status.in-progress {
+.pp-status.in-progress{
     background: #314965;
 }
 
-.pp-status.hold {
+.pp-status.hold{
     background: #ee704c;
 }
 
-.pp-status.cancelled {
+.pp-status.cancelled{
     background: #e84b5d;
 }
 
-
-/* ============================================================
-   MODAL
-============================================================ */
-
-.pp-modal .modal-content {
-    border: 0;
-
-    border-radius: 15px;
-
-    overflow: hidden;
-
-    box-shadow:
-        0 20px 65px
-        rgba(24, 29, 52, 0.24);
-}
-
-.pp-modal .modal-header {
-    background: #ffffff;
-
-    border-bottom:
-        1px solid
-        #edf0f5;
-
-    padding: 18px 22px;
-}
-
-.pp-modal .modal-title {
-    font-weight: 800;
-
-    color: #202945;
-
-    font-size: 18px;
-}
-
-.pp-modal .modal-body {
-    padding: 22px;
-}
-
-.pp-modal .modal-footer {
-    border-top:
-        1px solid
-        #edf0f5;
-
-    padding: 14px 22px;
-}
-
-.pp-modal .form-label {
-    color: #51596d;
-
-    font-size: 12px;
-
-    font-weight: 700;
-
-    margin-bottom: 5px;
-}
-
-.pp-modal .form-control,
-.pp-modal .form-select {
-    min-height: 39px;
-
-    border-radius: 8px;
-
-    border-color: #dfe2eb;
-
-    font-size: 13px;
-}
-
-.pp-modal .form-control:focus,
-.pp-modal .form-select:focus {
-    border-color: #c65b30;
-
-    box-shadow:
-        0 0 0 0.17rem
-        rgba(117, 97, 255, 0.12);
-}
-
-.pp-modal-subheader {
+.pp-modal-subheader{
     display: flex;
 
     justify-content: space-between;
@@ -766,7 +145,7 @@ const styles = `
     margin-bottom: 15px;
 }
 
-.pp-modal-subtitle {
+.pp-modal-subtitle{
     font-size: 14px;
 
     color: #242c48;
@@ -774,7 +153,7 @@ const styles = `
     font-weight: 800;
 }
 
-.pp-help {
+.pp-help{
     color: #8a91a5;
 
     font-size: 11px;
@@ -782,49 +161,7 @@ const styles = `
     margin-top: 4px;
 }
 
-
-/* MODAL PRIMARY BUTTON */
-
-.pp-modal-primary {
-    border:
-        1px solid
-        #314965 !important;
-
-    color:
-        #ffffff !important;
-
-    background:
-        linear-gradient(
-            135deg,
-            #314965,
-            #314965
-        ) !important;
-
-    border-radius:
-        8px !important;
-
-    font-weight:
-        700 !important;
-}
-
-.pp-modal-primary:hover {
-    background:
-        linear-gradient(
-            135deg,
-            #5d4ce9,
-            #6e59e8
-        ) !important;
-
-    color:
-        #ffffff !important;
-}
-
-
-/* ============================================================
-   EXECUTE OPTION
-============================================================ */
-
-.pp-execute-option {
+.pp-execute-option{
     border: 1px solid #e0e2ec;
 
     border-radius: 12px;
@@ -840,7 +177,7 @@ const styles = `
     transition: 0.18s ease;
 }
 
-.pp-execute-option:hover {
+.pp-execute-option:hover{
     border-color: #314965;
 
     transform: translateY(-2px);
@@ -850,7 +187,7 @@ const styles = `
         rgba(91, 78, 220, 0.10);
 }
 
-.pp-execute-icon {
+.pp-execute-icon{
     width: 46px;
 
     height: 46px;
@@ -872,7 +209,7 @@ const styles = `
     margin-bottom: 14px;
 }
 
-.pp-execute-title {
+.pp-execute-title{
     color: #252e4c;
 
     font-weight: 800;
@@ -880,7 +217,7 @@ const styles = `
     font-size: 15px;
 }
 
-.pp-execute-description {
+.pp-execute-description{
     color: #82899d;
 
     font-size: 12px;
@@ -888,44 +225,7 @@ const styles = `
     margin-top: 5px;
 }
 
-.pp-context-box {
-    background: #f8f9fd;
-
-    border: 1px solid #eaecf3;
-
-    padding: 13px;
-
-    border-radius: 9px;
-
-    margin-bottom: 18px;
-}
-
-.pp-context-label {
-    color: #8990a4;
-
-    font-size: 10px;
-
-    text-transform: uppercase;
-
-    font-weight: 800;
-}
-
-.pp-context-value {
-    color: #333b55;
-
-    font-size: 12px;
-
-    margin-top: 3px;
-
-    word-break: break-all;
-}
-
-
-/* ============================================================
-   TOAST
-============================================================ */
-
-.pp-toast {
+.pp-toast{
     position: fixed;
 
     top: 85px;
@@ -951,7 +251,7 @@ const styles = `
         rgba(0, 0, 0, 0.16);
 }
 
-.pp-toast.success {
+.pp-toast.success{
     background: #daf5e7;
 
     color: #166b43;
@@ -959,13 +259,22 @@ const styles = `
     border: 1px solid #b9e9cf;
 }
 
-.pp-toast.error {
+.pp-toast.error{
     background: #fde1e4;
 
     color: #9e2530;
 
     border: 1px solid #f5b9bf;
 }
+
+
+
+
+
+
+
+
+
 
 `;
 
@@ -1070,13 +379,12 @@ const today = () => {
 
 
 const toDateInput = value => {
-
-    if (!value) {
-        return "";
-    }
-
-    return String(value)
-        .slice(0, 10);
+    if (!value) return "";
+    // PostgreSQL DATE must be transported as YYYY-MM-DD from the API.
+    // Never convert a production business date through local/UTC timezones.
+    const raw = String(value);
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw);
+    return match ? match[1] : "";
 };
 
 
@@ -1922,6 +1230,26 @@ const ProductionPlan = () => {
         );
     };
 
+
+    // The API returns machine-level plan entries with each header. Their IDs
+    // remain internal; display actual names from the existing Machine Master.
+    const planMachineEntries = plan =>
+        Array.isArray(plan?.machine_entries) ? plan.machine_entries : [];
+
+    const planShiftName = plan =>
+        plan?.shift_name || `Shift ${plan?.shift_id ?? "-"}`;
+
+    const planMachineSummary = plan => {
+        const rows = planMachineEntries(plan);
+        if (!rows.length) return "No machine entries";
+        const unique = [...new Set(rows.map(r => String(r.machine_id)))];
+        return unique.map(id => machineName(id)).join(", ");
+    };
+
+    const openPlanEntries = plan => {
+        setSelectedPlanId(plan.plan_id);
+        setShowEntryData(true);
+    };
 
     const partName = id => {
 
@@ -3453,13 +2781,12 @@ const ProductionPlan = () => {
        RENDER
     ======================================================== */
 
-    const visualLiveStatus=useLiveRefresh(showRuntime,async()=>{const response=await productionPlanService.getRuntime();setRuntimeData(responseRows(response));});
     return (
 
-        <> <OperationsLaunch onRuntime={openRuntime} onReport={openReport}/><>
+        <>
 
 <div
-            className="production-plan-page"
+            className="production-plan-page container-fluid ox-master-scope"
         >
 
             <style>
@@ -3487,41 +2814,12 @@ const ProductionPlan = () => {
                 HEADER
             ================================================= */}
 
-            <div
-                className="pp-header"
-            >
-
-                <Row
-                    className="align-items-center"
-                >
-
-                    <Col lg={4}>
-
-                        <h2
-                            className="pp-header-title"
-                        >
-                            Production Plan
-                        </h2>
-
-
-                        <div
-                            className="pp-breadcrumb"
-                        >
-                            Planning / Production Plan
-                        </div>
-
-                    </Col>
-
-
-                    <Col lg={8}>
-
-                        <div
-                            className="pp-header-buttons"
-                        >
+            <PageHead crumb="PLANNING" title="Production Plan" subtitle="Plan production by line, shift and machine">
+                <MasterActionGroup>
 
                             <Button
                                 variant="outline-primary"
-                                className="pp-outline-button"
+                                
                                 onClick={
                                     openEntryData
                                 }
@@ -3534,7 +2832,7 @@ const ProductionPlan = () => {
 
                             <Button
                                 variant="outline-primary"
-                                className="pp-outline-button"
+                                
                                 onClick={
                                     openOperationData
                                 }
@@ -3547,7 +2845,7 @@ const ProductionPlan = () => {
 
                             <Button
                                 variant="primary"
-                                className="pp-add-button"
+                                
                                 onClick={
                                     openAddPlan
                                 }
@@ -3557,183 +2855,29 @@ const ProductionPlan = () => {
                                 Add Production Plan
                             </Button>
 
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+                        </MasterActionGroup>
+            </PageHead>
 
 
             {/* =================================================
                 TOOLBAR
             ================================================= */}
 
-            <div
-                className="pp-toolbar"
-            >
-
-                <Row
-                    className="align-items-center g-3"
-                >
-
-                    <Col
-                        xl={5}
-                        lg={5}
-                    >
-
-                        <div
-                            className="pp-search-wrapper"
-                        >
-
-                            <div
-                                className="pp-search-icon"
-                            >
-                                ⌕
-                            </div>
-
-
-                            <Form.Control
-                                className="pp-search-input"
-                                placeholder="Search..."
-                                value={
-                                    search
-                                }
-                                onChange={
-                                    event =>
-                                        setSearch(
-                                            event.target.value
-                                        )
-                                }
-                            />
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col
-                        xl={3}
-                        lg={3}
-                    >
-
-                        <Form.Select
-                            className="pp-status-filter"
-                            value={
-                                statusFilter
-                            }
-                            onChange={
-                                event =>
-                                    setStatusFilter(
-                                        event.target.value
-                                    )
-                            }
-                        >
-
-                            <option value="">
-                                All Status
-                            </option>
-
-
-                            {
-                                availableStatuses.map(
-                                    status => (
-
-                                        <option
-                                            key={
-                                                status
-                                            }
-                                            value={
-                                                status
-                                            }
-                                        >
-                                            {status}
-                                        </option>
-                                    )
-                                )
-                            }
-
-                        </Form.Select>
-
-                    </Col>
-
-
-                    <Col
-                        xl={4}
-                        lg={4}
-                    >
-
-                        <div
-                            className="pp-toolbar-actions"
-                        >
-
-                            <Button
-                                variant="outline-secondary"
-                                title="Refresh"
-                                className="pp-tool-button pp-refresh-button"
-                                onClick={
-                                    refresh
-                                }
-                            >
-                                <ArrowClockwise size={16} />
-                            </Button>
-
-
-                            <Button
-                                variant="outline-success"
-                                title="Execute"
-                                className="pp-tool-button pp-execute-button"
-                                onClick={
-                                    openExecute
-                                }
-                            >
-                                <PlayFill size={16} />
-                            </Button>
-
-
-                            <Button
-                                variant="outline-warning"
-                                title="Runtime"
-                                className="pp-tool-button pp-runtime-button"
-                                onClick={
-                                    openRuntime
-                                }
-                            >
-                                <ClockHistory size={16} />
-                            </Button>
-
-
-                            <Button
-                                variant="outline-primary"
-                                title="Report"
-                                className="pp-tool-button pp-report-button"
-                                onClick={
-                                    openReport
-                                }
-                            >
-                                <FileEarmarkText size={16} />
-                            </Button>
-
-
-                            <Button
-                                variant="outline-dark"
-                                title="Export"
-                                className="pp-tool-button pp-export-button"
-                                onClick={
-                                    exportData
-                                }
-                            >
-                                <Download size={16} />
-                            </Button>
-
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+            <SearchToolbar
+                searchText={search}
+                onSearch={setSearch}
+                status={statusFilter || 'ALL'}
+                onStatusChange={value => setStatusFilter(value === 'ALL' ? '' : value)}
+                statusValues={availableStatuses}
+                onRefresh={refresh}
+                onExecute={openExecute}
+                onRuntime={openRuntime}
+                onReport={openReport}
+                onExport={exportData}
+                showExecute
+                showRuntime
+                placeholder="Search production plans..."
+            />
 
 
             {/* =================================================
@@ -3741,22 +2885,22 @@ const ProductionPlan = () => {
             ================================================= */}
 
             <div
-                className="pp-table-card"
+                className="ox-plan-frame"
             >
 
                 <div
                     className="table-responsive"
                 >
 
-                    <DateBoard records={filteredPlans}/><Table
-                        className="pp-table"
+                    <Table
+                        className="ox-plan-grid"
                     >
 
                         <thead>
 
                             <tr>
 
-                                <th>PLAN NO</th>
+                                <th>PRODUCTION PLAN</th>
 
                                 <th>REV.</th>
 
@@ -3764,7 +2908,9 @@ const ProductionPlan = () => {
 
                                 <th>LINE</th>
 
-                                <th>SHIFT</th>
+                                <th>MACHINE / PLAN ENTRIES</th>
+
+                                <th>SHIFT NAME</th>
 
                                 <th>PLAN DATE</th>
 
@@ -3790,7 +2936,7 @@ const ProductionPlan = () => {
                                         <tr>
 
                                             <td
-                                                colSpan={10}
+                                                colSpan={11}
                                                 className="pp-empty"
                                             >
                                                 <Spinner
@@ -3809,7 +2955,7 @@ const ProductionPlan = () => {
                                             <tr>
 
                                                 <td
-                                                    colSpan={10}
+                                                    colSpan={11}
                                                     className="pp-empty"
                                                 >
                                                     No Production Plans found.
@@ -3827,12 +2973,13 @@ const ProductionPlan = () => {
                                                     }
                                                 >
 
-                                                    <td
-                                                        className="pp-plan-no"
-                                                    >
-                                                        {
-                                                            plan.plan_no
-                                                        }
+                                                    <td className="pp-plan-no">
+                                                        <div style={{fontWeight:700}}>
+                                                            {plan.plan_no}
+                                                        </div>
+                                                        <small style={{color:"#64748b"}}>
+                                                            {toDateInput(plan.plan_date)} · {planShiftName(plan)}
+                                                        </small>
                                                     </td>
 
 
@@ -3861,10 +3008,29 @@ const ProductionPlan = () => {
                                                     </td>
 
 
+                                                    <td style={{minWidth:210}}>
+                                                        {planMachineEntries(plan).length ? (
+                                                            planMachineEntries(plan).map(entry => (
+                                                                <div key={entry.plan_entry_id} style={{marginBottom:4}}>
+                                                                    <strong>{machineName(entry.machine_id)}</strong>
+                                                                    <small style={{display:"block",color:"#64748b"}}>
+                                                                        Entry: {entry.status || "-"} · Target: {entry.target_qty ?? "-"}
+                                                                    </small>
+                                                                </div>
+                                                            ))
+                                                        ) : (
+                                                            <small style={{color:"#b45309"}}>No machine-level entries</small>
+                                                        )}
+                                                        <div>
+                                                            <Button size="sm" variant="link" className="p-0"
+                                                                onClick={() => openPlanEntries(plan)}>
+                                                                View Machine Entries
+                                                            </Button>
+                                                        </div>
+                                                    </td>
+
                                                     <td>
-                                                        {
-                                                            plan.shift_id
-                                                        }
+                                                        {planShiftName(plan)}
                                                     </td>
 
 
@@ -3907,7 +3073,7 @@ const ProductionPlan = () => {
                                                         <Button
                                                             variant="outline-primary"
                                                             title="Edit"
-                                                            className="pp-action-button pp-edit-button"
+                                                            className="pp-action-button"
                                                             onClick={
                                                                 () =>
                                                                     openEditPlan(
@@ -3924,7 +3090,7 @@ const ProductionPlan = () => {
                                                         <Button
                                                             variant="outline-danger"
                                                             title="Delete"
-                                                            className="pp-action-button pp-delete-button"
+                                                            className="pp-action-button"
                                                             onClick={
                                                                 () =>
                                                                     softDeletePlan(
@@ -3969,7 +3135,7 @@ const ProductionPlan = () => {
                 }
                 size="lg"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -4591,7 +3757,7 @@ const ProductionPlan = () => {
 
                         <Button
                             type="submit"
-                            className="pp-modal-primary"
+                            
                             disabled={
                                 planMutation.isPending
                             }
@@ -4635,7 +3801,7 @@ const ProductionPlan = () => {
                 }
                 size="xl"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -4689,9 +3855,7 @@ const ProductionPlan = () => {
                                                     item.plan_id
                                                 }
                                             >
-                                                {
-                                                    item.plan_no
-                                                }
+                                                {item.plan_no} · {toDateInput(item.plan_date)} · {planShiftName(item)}
 
                                                 {" / Rev "}
 
@@ -4737,7 +3901,7 @@ const ProductionPlan = () => {
 
 
                                     <Button
-                                        className="pp-add-button"
+                                        
                                         onClick={
                                             openAddEntry
                                         }
@@ -4755,7 +3919,7 @@ const ProductionPlan = () => {
                                 >
 
                                     <Table
-                                        className="pp-table"
+                                        className="ox-plan-grid"
                                     >
 
                                         <thead>
@@ -4864,7 +4028,10 @@ const ProductionPlan = () => {
 
                                                                     <td>
                                                                         {
-                                                                            row.shift_id
+                                                                            row.shift_name ||
+                                                                            (selectedPlan && String(selectedPlan.shift_id) === String(row.shift_id)
+                                                                                ? planShiftName(selectedPlan)
+                                                                                : `Shift ${row.shift_id}`)
                                                                         }
                                                                     </td>
 
@@ -4899,7 +4066,7 @@ const ProductionPlan = () => {
 
                                                                         <Button
                                                                             variant="outline-primary"
-                                                                            className="pp-action-button pp-edit-button"
+                                                                            className="pp-action-button"
                                                                             onClick={
                                                                                 () =>
                                                                                     openEditEntry(
@@ -4950,7 +4117,7 @@ const ProductionPlan = () => {
                 }
                 size="lg"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -5463,7 +4630,7 @@ const ProductionPlan = () => {
 
                         <Button
                             type="submit"
-                            className="pp-modal-primary"
+                            
                             disabled={
                                 configMutation.isPending
                             }
@@ -5494,7 +4661,7 @@ const ProductionPlan = () => {
                 }
                 size="xl"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -5596,7 +4763,7 @@ const ProductionPlan = () => {
 
 
                                     <Button
-                                        className="pp-add-button"
+                                        
                                         onClick={
                                             openAddOperation
                                         }
@@ -5614,7 +4781,7 @@ const ProductionPlan = () => {
                                 >
 
                                     <Table
-                                        className="pp-table"
+                                        className="ox-plan-grid"
                                     >
 
                                         <thead>
@@ -5767,7 +4934,7 @@ const ProductionPlan = () => {
 
                                                                         <Button
                                                                             variant="outline-primary"
-                                                                            className="pp-action-button pp-edit-button"
+                                                                            className="pp-action-button"
                                                                             onClick={
                                                                                 () =>
                                                                                     openEditOperation(
@@ -5818,7 +4985,7 @@ const ProductionPlan = () => {
                 }
                 size="lg"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -6267,7 +5434,7 @@ const ProductionPlan = () => {
 
                         <Button
                             type="submit"
-                            className="pp-modal-primary"
+                            
                             disabled={
                                 configMutation.isPending
                             }
@@ -6298,7 +5465,7 @@ const ProductionPlan = () => {
                 }
                 size="lg"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Modal.Header
@@ -7539,7 +6706,7 @@ const ProductionPlan = () => {
                 }
                 size="xl"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -7553,7 +6720,7 @@ const ProductionPlan = () => {
                 </Modal.Header>
 
 
-                <Modal.Body><LiveSync status={visualLiveStatus}/><PlanningBoard records={runtimeData} title="Plan status studio"/>
+                <Modal.Body>
 
                     {
                         runtimeLoading
@@ -7588,7 +6755,7 @@ const ProductionPlan = () => {
                                     >
 
                                         <Table
-                                            className="pp-table"
+                                            className="ox-plan-grid"
                                         >
 
                                             <thead>
@@ -7758,7 +6925,7 @@ const ProductionPlan = () => {
                 }
                 size="xl"
                 centered
-                className="pp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -7772,7 +6939,7 @@ const ProductionPlan = () => {
                 </Modal.Header>
 
 
-                <Modal.Body><ReportLens records={reportData} title="Production plan report explorer"/>
+                <Modal.Body>
 
                     <Row
                         className="g-2 mb-4"
@@ -7828,7 +6995,7 @@ const ProductionPlan = () => {
                         >
 
                             <Button
-                                className="pp-modal-primary"
+                                
                                 onClick={
                                     fetchReport
                                 }
@@ -7863,7 +7030,7 @@ const ProductionPlan = () => {
                                 >
 
                                     <Table
-                                        className="pp-table"
+                                        className="ox-plan-grid"
                                     >
 
                                         <thead>
@@ -8006,7 +7173,7 @@ const ProductionPlan = () => {
             </Modal>
 
         </div>
-</></>
+</>
     );
 };
 

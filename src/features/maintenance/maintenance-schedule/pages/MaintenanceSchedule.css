@@ -24,3 +24,26 @@
 @media(max-width:600px){.ms-workflow>div{flex-basis:100%}.ms-coverage{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-table{min-width:800px}}
 
 .ms-declaration{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:13px}.ms-declaration input{width:auto;margin-top:3px}.ms-check small{display:block;color:#667085}.ms-check{flex-wrap:wrap}.ms-check input,.ms-check select{min-width:130px;flex:1}.ms-execution input[type="datetime-local"]{max-width:250px}
+/* PM frequency, checksheet and immutable-log presentation */
+.ms-frequency-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex-basis:100%;margin-bottom:4px}
+.ms-frequency-tabs button{border-radius:999px;padding:7px 13px;background:#f7f9fc;border:1px solid #dce4ef;color:#44546b;font-weight:650;transition:background .18s,transform .18s}
+.ms-frequency-tabs button.on,.ms-view-toggle button.on{background:#173f60;color:#fff;border-color:#173f60}
+.ms-frequency-tabs button:hover{transform:translateY(-1px)}
+.ms-filter-select{display:flex;align-items:center;gap:7px;font-size:12px;color:#566780;font-weight:600}
+.ms-view-toggle{display:flex;gap:4px;padding:3px;border:1px solid #dce4ef;border-radius:10px}
+.ms-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:13px}
+.ms-task-card{padding:17px;border:1px solid #dee5ee;border-radius:14px;box-shadow:0 2px 10px #15314b0a;display:flex;flex-direction:column;gap:11px;animation:msFade .23s ease-out}
+.ms-task-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ms-task-head h3{font-size:16px;margin:4px 0}.ms-task-head small,.ms-task-sheet small{display:block;color:#6b7d90;font-size:12px}
+.ms-task-frequency{font-size:12px;color:#52677d}.ms-task-sheet{background:#f5f8fc;border:1px solid #e0e7f1;border-radius:9px;padding:12px;display:grid;gap:4px}
+.ms-task-card p{margin:0;color:#52677d;font-size:12px}.ms-task-card>button{margin-top:auto;align-self:flex-start}
+.ms-detail-banner{display:grid;gap:5px;background:#f5f9ff;border:1px solid #dce7f6;padding:14px;border-radius:11px}
+.ms-detail-banner strong{font-size:16px}.ms-detail-banner span,.ms-detail-banner small{font-size:12px;color:#4d6983}
+.ms-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:21px}.ms-history-head span{font-size:12px;color:#697d90}
+.ms-attempt{padding:14px;border:1px solid #dfe6ef;border-left:4px solid #d1a55a;border-radius:10px;margin:12px 0}
+.ms-attempt-title{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap}.ms-attempt-title small{color:#69788b}.ms-attempt>p{font-size:12px;color:#57697e}
+.ms-attempt-steps{display:grid;gap:6px}.ms-attempt-steps>div{padding:7px 0;border-top:1px solid #ecf1f5;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}.ms-attempt-steps small{color:#8b4f25;width:100%}
+.ms-result-summary{background:#f5f8fc;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:12px}.ms-sheet-note{font-size:12px;color:#52657a;margin:0}
+@keyframes msFade{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:670px){.ms-task-grid{grid-template-columns:1fr}.ms-filter-select{flex:1 1 180px}.ms-task-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.ms-frequency-tabs button,.ms-task-card{transition:none;animation:none}.ms-frequency-tabs button:hover{transform:none}}

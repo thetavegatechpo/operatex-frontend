@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/SignalMapping/SignalMapping.jsx
 
@@ -15,6 +17,7 @@ import {
 } from "react-bootstrap";
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -1025,7 +1028,7 @@ function SignalMapping() {
     return (
         <>
 
-<div className="signal-mapping container-fluid">
+<div className="signal-mapping container-fluid ox-master-scope">
             <Toast
                 show={toast.show}
                 onClose={() => setToast(previous => ({ ...previous, show: false }))}
@@ -1041,18 +1044,8 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* PAGE HEADER */}
             {/* ================================================= */}
-            <Card className="shadow-sm border-0 mb-4">
-                <Card.Body>
-                    <Row className="align-items-center g-3">
-                        <Col>
-                            <h3 className="mb-1">Signal Mapping</h3>
-                            <small className="text-muted">
-                                Master Data / Signal Normalization & Mapping
-                            </small>
-                        </Col>
-
-                        <Col xs="auto">
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Signal Mapping" subtitle="Manage signal normalization and mapping">
+                <MasterActionGroup>
                                 <Button
                                     variant="outline-primary"
                                     onClick={() => {
@@ -1076,11 +1069,8 @@ function SignalMapping() {
                                 <Button variant="primary" onClick={openAddMapping}>
                                     <Plus /> Add Mapping
                                 </Button>
-                            </div>
-                        </Col>
-                    </Row>
-                </Card.Body>
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
             {/* ================================================= */}
             {/* SEARCH TOOLBAR */}
@@ -1117,7 +1107,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* MACHINE SIGNAL MAPPING FORM */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showMappingForm}
                 onHide={() => setShowMappingForm(false)}
                 centered
@@ -1489,7 +1479,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* TAG DICTIONARY LIST */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showTagList}
                 onHide={() => setShowTagList(false)}
                 centered
@@ -1536,7 +1526,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* TAG DICTIONARY FORM */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showTagForm}
                 onHide={() => setShowTagForm(false)}
                 centered
@@ -1765,7 +1755,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* PROTOCOL ADDRESS MAP LIST */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showAddressMapList}
                 onHide={() => setShowAddressMapList(false)}
                 centered
@@ -1812,7 +1802,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* PROTOCOL ADDRESS MAP FORM */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showAddressMapForm}
                 onHide={() => setShowAddressMapForm(false)}
                 centered
@@ -2091,7 +2081,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* EXECUTE RAW SIGNAL EVENT */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showExecute}
                 onHide={() => setShowExecute(false)}
                 centered
@@ -2279,7 +2269,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* RAW SIGNAL EVENT RUNTIME */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showRuntime}
                 onHide={() => setShowRuntime(false)}
                 centered
@@ -2308,7 +2298,7 @@ function SignalMapping() {
             {/* ================================================= */}
             {/* NORMALIZED SIGNAL EVENT REPORT */}
             {/* ================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showReport}
                 onHide={() => setShowReport(false)}
                 centered

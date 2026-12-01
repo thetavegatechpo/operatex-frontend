@@ -39,6 +39,11 @@ export default {
           "required": true
         },
         {
+          "key": "line_id",
+          "type": "text",
+          "required": false
+        },
+        {
           "key": "device_id",
           "type": "text",
           "required": false

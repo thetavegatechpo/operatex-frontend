@@ -1,0 +1,5 @@
+/* Exception configuration — layout only; look comes from the shared Kit / master styles */
+.exadmin-form{display:grid;gap:14px}
+.exadmin-label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#354154}
+.exadmin-check{display:flex;align-items:center;gap:8px;font-size:13px;margin:0}
+.exadmin-modal-info{background:#faf8f6;border:1px solid #e6e1da;border-radius:12px;padding:12px 14px;font-size:12px;color:#7a8696}

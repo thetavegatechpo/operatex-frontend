@@ -1,8 +1,8 @@
-import useLiveRefresh from '../../../../shared/operations/useLiveRefresh.js';
-import LiveSync from '../../../../shared/operations/LiveSync.jsx';
-import OperationsLaunch from '../../../../shared/operations/OperationsLaunch.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import EventJourney from '../../../../shared/operations/EventJourney.jsx';
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
+import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Plus as PlusIcon } from 'lucide-react';
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 import React, {
@@ -35,216 +35,12 @@ import schedulingRulesService
 ============================================================ */
 
 const styles = `
-
-.sr-page {
-    width: 100%;
-    padding: 24px 28px;
-    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
-}
-
-.sr-header {
-    background: #ffffff;
-    border: 1px solid #ececf4;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(24, 29, 52, 0.06);
-    padding: 23px 25px;
-    margin-bottom: 25px;
-    position: relative;
-    overflow: hidden;
-}
-
-.sr-header::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 5px;
-    background: linear-gradient(180deg, #314965, #17c7d9);
-}
-
-.sr-title {
-    margin: 0;
-    color: #171f3c;
-    font-size: 22px;
-    font-weight: 800;
-}
-
-.sr-breadcrumb {
-    margin-top: 5px;
-    color: #7d849e;
-    font-size: 13px;
-}
-
-.sr-header-actions {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 9px;
-}
-
-.sr-outline-btn {
-    height: 42px !important;
-    padding: 0 16px !important;
-    background: #ffffff !important;
-    border: 1px solid #314965 !important;
-    color: #314965 !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-}
-
-.sr-outline-btn:hover {
-    background: #f6f8fa !important;
-    color: #314965 !important;
-}
-
-.sr-primary-btn {
-    height: 42px !important;
-    padding: 0 18px !important;
-    border: 1px solid #314965 !important;
-    border-radius: 8px !important;
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #314965, #314965) !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    box-shadow: 0 6px 16px rgba(103, 87, 245, 0.2) !important;
-}
-
-.sr-toolbar {
-    background: #ffffff;
-    border: 1px solid #ececf4;
-    border-radius: 14px;
-    box-shadow: 0 5px 18px rgba(24, 29, 52, 0.05);
-    padding: 20px 22px;
-    margin-bottom: 26px;
-    position: relative;
-    overflow: hidden;
-}
-
-.sr-toolbar::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 4px;
-    background: linear-gradient(180deg, #314965, #14c7d8);
-}
-
-.sr-search-wrap {
-    display: flex;
-    width: 100%;
-}
-
-.sr-search-icon {
-    width: 48px;
-    min-width: 48px;
-    height: 47px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #dfe2ed;
-    border-right: 0;
-    border-radius: 9px 0 0 9px;
-    background: #f8f9fc;
-    color: #8b92aa;
-    font-size: 18px;
-}
-
-.sr-search-input {
-    height: 47px;
-    border-radius: 0 9px 9px 0 !important;
-    border-color: #dfe2ed !important;
-    box-shadow: none !important;
-}
-
-.sr-filter {
-    height: 47px;
-    border-radius: 9px;
-    border-color: #dfe2ed;
-    font-size: 13px;
-}
-
-.sr-toolbar-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-}
-
-.sr-tool-btn {
-    width: 47px !important;
-    height: 45px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    background: #ffffff !important;
-    border-radius: 9px !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
-}
-
-.sr-refresh {
-    border: 1px solid #dfe3ec !important;
-    color: #7e879b !important;
-}
-
-.sr-execute {
-    border: 1px solid #21a66b !important;
-    color: #15935b !important;
-}
-
-.sr-runtime {
-    border: 1px solid #f0ae13 !important;
-    color: #eba800 !important;
-}
-
-.sr-report {
-    border: 1px solid #765fff !important;
-    color: #6856f6 !important;
-}
-
-.sr-table-card {
-    background: #ffffff;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 6px 22px rgba(24, 29, 52, 0.05);
-}
-
-.sr-table {
-    margin: 0;
-}
-
-.sr-table thead th {
-    background: #25325a;
-    color: #ffffff;
-    border: 0;
-    padding: 15px 13px;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-    vertical-align: middle;
-}
-
-.sr-table tbody td {
-    padding: 13px;
-    border-color: #edf0f5;
-    color: #31384d;
-    font-size: 13px;
-    vertical-align: middle;
-}
-
-.sr-table tbody tr:hover {
-    background: #fafaff;
-}
-
-.sr-code {
+.sr-code{
     color: #344cc5;
     font-weight: 700;
 }
 
-.sr-status {
+.sr-status{
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -256,86 +52,27 @@ const styles = `
     font-weight: 800;
 }
 
-.sr-status.active {
+.sr-status.active{
     background: #18a66b;
 }
 
-.sr-status.inactive {
+.sr-status.inactive{
     background: #7e8798;
 }
 
-.sr-action-btn {
-    width: 37px !important;
-    height: 37px !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    border: 1px solid #c65b30 !important;
-    color: #314965 !important;
-    border-radius: 8px !important;
-}
-
-.sr-empty {
+.sr-empty{
     padding: 40px !important;
     text-align: center;
     color: #8b92a7 !important;
 }
 
-.sr-modal .modal-content {
-    border: 0;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 20px 65px rgba(24, 29, 52, 0.24);
-}
-
-.sr-modal .modal-header {
-    background: #ffffff;
-    border-bottom: 1px solid #edf0f5;
-    padding: 18px 22px;
-}
-
-.sr-modal .modal-title {
-    color: #202945;
-    font-size: 18px;
-    font-weight: 800;
-}
-
-.sr-modal .modal-body {
-    padding: 22px;
-}
-
-.sr-modal .modal-footer {
-    border-top: 1px solid #edf0f5;
-    padding: 14px 22px;
-}
-
-.sr-modal .form-label {
-    margin-bottom: 5px;
-    color: #51596d;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.sr-modal .form-control,
-.sr-modal .form-select {
-    min-height: 39px;
-    border-radius: 8px;
-    border-color: #dfe2eb;
-    font-size: 13px;
-}
-
-.sr-modal .form-control:focus,
-.sr-modal .form-select:focus {
-    border-color: #c65b30;
-    box-shadow: 0 0 0 0.17rem rgba(117, 97, 255, 0.12);
-}
-
-.sr-help {
+.sr-help{
     margin-top: 4px;
     color: #8a91a5;
     font-size: 11px;
 }
 
-.sr-warning {
+.sr-warning{
     margin-top: 7px;
     padding: 9px 11px;
     border-radius: 7px;
@@ -344,34 +81,34 @@ const styles = `
     font-size: 11px;
 }
 
-.sr-config-stat {
+.sr-config-stat{
     padding: 15px;
     background: #f8f9fd;
     border: 1px solid #eaecf3;
     border-radius: 10px;
 }
 
-.sr-config-label {
+.sr-config-label{
     color: #8990a4;
     font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
 }
 
-.sr-config-value {
+.sr-config-value{
     margin-top: 5px;
     color: #252e4c;
     font-size: 22px;
     font-weight: 800;
 }
 
-.sr-section-title {
+.sr-section-title{
     color: #242c48;
     font-size: 14px;
     font-weight: 800;
 }
 
-.sr-toast {
+.sr-toast{
     position: fixed;
     top: 85px;
     right: 25px;
@@ -385,29 +122,26 @@ const styles = `
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
 }
 
-.sr-toast.success {
+.sr-toast.success{
     background: #daf5e7;
     color: #166b43;
     border: 1px solid #b9e9cf;
 }
 
-.sr-toast.error {
+.sr-toast.error{
     background: #fde1e4;
     color: #9e2530;
     border: 1px solid #f5b9bf;
 }
 
-@media (max-width: 991px) {
-    .sr-page {
-        padding: 18px;
-    }
 
-    .sr-header-actions,
-    .sr-toolbar-actions {
-        justify-content: flex-start;
-        margin-top: 15px;
-    }
-}
+
+
+
+
+
+
+
 
 `;
 
@@ -2220,12 +1954,11 @@ const SchedulingRules = () => {
        RENDER
     ======================================================== */
 
-    const visualLiveStatus=useLiveRefresh(showRuntime,async()=>{const response=await schedulingRulesService.getRuntime();setRuntimeData(responseData(response)||{});});
     return (
 
-        <> <OperationsLaunch onRuntime={openRuntime} onReport={openReport}/><>
+        <>
 
-<div className="sr-page">
+<div className="sr-page container-fluid ox-master-scope">
 
             <style>
                 {styles}
@@ -2250,29 +1983,11 @@ const SchedulingRules = () => {
                 HEADER
             ================================================= */}
 
-            <div className="sr-header">
-
-                <Row className="align-items-center">
-
-                    <Col lg={4}>
-
-                        <h2 className="sr-title">
-                            Scheduling Rules
-                        </h2>
-
-                        <div className="sr-breadcrumb">
-                            Planning / Scheduling Rules
-                        </div>
-
-                    </Col>
-
-
-                    <Col lg={8}>
-
-                        <div className="sr-header-actions">
+            <PageHead crumb="PLANNING" title="Scheduling Rules" subtitle="Define scheduling priority and capacity rules">
+                <MasterActionGroup>
 
                             <Button
-                                className="sr-outline-btn"
+                                
                                 onClick={
                                     () =>
                                         setShowPriority(
@@ -2285,7 +2000,7 @@ const SchedulingRules = () => {
 
 
                             <Button
-                                className="sr-outline-btn"
+                                
                                 onClick={
                                     () =>
                                         setShowCapacity(
@@ -2298,160 +2013,47 @@ const SchedulingRules = () => {
 
 
                             <Button
-                                className="sr-primary-btn"
+                                
                                 onClick={
                                     openAddRule
                                 }
                             >
-                                + Add Scheduling Rule
+                                <PlusIcon size={15} /> Add Scheduling Rule
                             </Button>
 
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+                        </MasterActionGroup>
+            </PageHead>
 
 
             {/* =================================================
                 TOOLBAR
             ================================================= */}
 
-            <div className="sr-toolbar">
-
-                <Row className="g-3 align-items-center">
-
-                    <Col lg={5}>
-
-                        <div className="sr-search-wrap">
-
-                            <div className="sr-search-icon">
-                                ⌕
-                            </div>
-
-                            <Form.Control
-                                className="sr-search-input"
-                                placeholder="Search scheduling rules..."
-                                value={search}
-                                onChange={
-                                    event =>
-                                        setSearch(
-                                            event.target.value
-                                        )
-                                }
-                            />
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col lg={3}>
-
-                        <Form.Select
-                            className="sr-filter"
-                            value={statusFilter}
-                            onChange={
-                                event =>
-                                    setStatusFilter(
-                                        event.target.value
-                                    )
-                            }
-                        >
-
-                            <option value="">
-                                All Status
-                            </option>
-
-                            <option value="ACTIVE">
-                                Active
-                            </option>
-
-                            <option value="INACTIVE">
-                                Inactive
-                            </option>
-
-                        </Form.Select>
-
-                    </Col>
-
-
-                    <Col lg={4}>
-
-                        <div className="sr-toolbar-actions">
-
-                            <Button
-                                title="Refresh"
-                                className="sr-tool-btn sr-refresh"
-                                onClick={
-                                    refreshAll
-                                }
-                            >
-                                ↻
-                            </Button>
-
-
-                            <Button
-                                title="Execute"
-                                className="sr-tool-btn sr-execute"
-                                onClick={
-                                    () => {
-
-                                        setExecuteForm(
-                                            emptyExecute()
-                                        );
-
-                                        setShowExecute(
-                                            true
-                                        );
-                                    }
-                                }
-                            >
-                                ▶
-                            </Button>
-
-
-                            <Button
-                                title="Runtime"
-                                className="sr-tool-btn sr-runtime"
-                                onClick={
-                                    openRuntime
-                                }
-                            >
-                                ◷
-                            </Button>
-
-
-                            <Button
-                                title="Report"
-                                className="sr-tool-btn sr-report"
-                                onClick={
-                                    openReport
-                                }
-                            >
-                                ▣
-                            </Button>
-
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+            <SearchToolbar
+                searchText={search}
+                onSearch={setSearch}
+                status={statusFilter || 'ALL'}
+                onStatusChange={value => setStatusFilter(value === 'ALL' ? '' : value)}
+                statusOptions={[{ value: 'ALL', label: 'All' }, { value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }]}
+                onRefresh={refreshAll}
+                onExecute={() => { setExecuteForm( emptyExecute() ); setShowExecute( true ); }}
+                onRuntime={openRuntime}
+                onReport={openReport}
+                showExecute
+                showRuntime
+                placeholder="Search scheduling rules..."
+            />
 
 
             {/* =================================================
                 SCHEDULE RULE TABLE
             ================================================= */}
 
-            <div className="sr-table-card">
+            <div className="ox-plan-frame">
 
                 <div className="table-responsive">
 
-                    <Table className="sr-table">
+                    <Table className="ox-plan-grid">
 
                         <thead>
 
@@ -2592,13 +2194,8 @@ const SchedulingRules = () => {
                                                     <td>
 
                                                         <Button
-                                                            className="sr-action-btn"
-                                                            title="Edit"
-                                                            onClick={
-                                                                () =>
-                                                                    editRule(
-                                                                        row
-                                                                    )
+                                                            
+                                                            title="Edit" variant="outline-primary" size="sm" onClick={() => editRule( row )
                                                             }
                                                         >
                                                             ✎
@@ -2644,7 +2241,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header closeButton>
@@ -2936,7 +2533,7 @@ const SchedulingRules = () => {
 
                                 <Button
                                     type="submit"
-                                    className="sr-primary-btn"
+                                    
                                     disabled={
                                         priorityMutation.isPending
                                     }
@@ -2960,7 +2557,7 @@ const SchedulingRules = () => {
 
                     <div className="table-responsive">
 
-                        <Table className="sr-table">
+                        <Table className="ox-plan-grid">
 
                             <thead>
 
@@ -3040,13 +2637,7 @@ const SchedulingRules = () => {
 
                                                     <td>
 
-                                                        <Button
-                                                            className="sr-action-btn"
-                                                            onClick={
-                                                                () =>
-                                                                    editPriority(
-                                                                        row
-                                                                    )
+                                                        <Button variant="outline-primary" size="sm" onClick={() => editPriority( row )
                                                             }
                                                         >
                                                             ✎
@@ -3094,7 +2685,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header closeButton>
@@ -3617,7 +3208,7 @@ const SchedulingRules = () => {
 
                                 <Button
                                     type="submit"
-                                    className="sr-primary-btn"
+                                    
                                     disabled={
                                         capacityMutation.isPending
                                     }
@@ -3641,7 +3232,7 @@ const SchedulingRules = () => {
 
                     <div className="table-responsive">
 
-                        <Table className="sr-table">
+                        <Table className="ox-plan-grid">
 
                             <thead>
 
@@ -3757,13 +3348,7 @@ const SchedulingRules = () => {
 
                                                     <td>
 
-                                                        <Button
-                                                            className="sr-action-btn"
-                                                            onClick={
-                                                                () =>
-                                                                    editCapacity(
-                                                                        row
-                                                                    )
+                                                        <Button variant="outline-primary" size="sm" onClick={() => editCapacity( row )
                                                             }
                                                         >
                                                             ✎
@@ -3799,7 +3384,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form onSubmit={saveRule}>
@@ -4314,7 +3899,7 @@ const SchedulingRules = () => {
 
                         <Button
                             type="submit"
-                            className="sr-primary-btn"
+                            
                             disabled={
                                 ruleMutation.isPending
                             }
@@ -4354,7 +3939,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form onSubmit={saveExecute}>
@@ -5005,7 +4590,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header closeButton>
@@ -5017,7 +4602,7 @@ const SchedulingRules = () => {
                 </Modal.Header>
 
 
-                <Modal.Body><LiveSync status={visualLiveStatus}/><EventJourney records={runtimeEvents} title="Scheduling decision stream"/>
+                <Modal.Body>
 
                     {
                         runtimeLoading
@@ -5128,7 +4713,7 @@ const SchedulingRules = () => {
 
                                     <div className="table-responsive">
 
-                                        <Table className="sr-table">
+                                        <Table className="ox-plan-grid">
 
                                             <thead>
 
@@ -5275,7 +4860,7 @@ const SchedulingRules = () => {
                 }
                 size="xl"
                 centered
-                className="sr-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header closeButton>
@@ -5287,7 +4872,7 @@ const SchedulingRules = () => {
                 </Modal.Header>
 
 
-                <Modal.Body><ReportLens records={reportRows} title="Scheduling report explorer"/>
+                <Modal.Body>
 
                     <Row className="g-2 mb-4">
 
@@ -5537,7 +5122,7 @@ const SchedulingRules = () => {
                         >
 
                             <Button
-                                className="sr-primary-btn w-100"
+                                className="w-100"
                                 onClick={
                                     fetchReport
                                 }
@@ -5563,7 +5148,7 @@ const SchedulingRules = () => {
 
                                 <div className="table-responsive">
 
-                                    <Table className="sr-table">
+                                    <Table className="ox-plan-grid">
 
                                         <thead>
 
@@ -5730,7 +5315,7 @@ const SchedulingRules = () => {
             </Modal>
 
         </div>
-</></>
+</>
     );
 };
 

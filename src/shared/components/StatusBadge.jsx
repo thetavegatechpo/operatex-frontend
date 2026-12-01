@@ -1,36 +1,7 @@
-import React from "react";
-import { Badge } from "react-bootstrap";
-
-function StatusBadge({ status }) {
-
-    const getVariant = () => {
-        switch (status) {
-            case "ACTIVE":
-                return "success";
-
-            case "INACTIVE":
-                return "secondary";
-
-            case "PENDING":
-                return "warning";
-
-            case "FAILED":
-                return "danger";
-
-            default:
-                return "primary";
-        }
-    };
-
-    return (
-        <Badge
-            pill
-            bg={getVariant()}
-            className="px-3 py-2"
-        >
-            {status}
-        </Badge>
-    );
+import React from 'react';
+import {StatusPill,Pill} from '../ui/Kit.jsx';
+export default function StatusBadge({status}) {
+ const s=String(status||'').toUpperCase();
+ if(['ACTIVE','INACTIVE','SUSPENDED','MAINTENANCE','RUNNING','COMPLETED','RETIRED'].includes(s)) return <StatusPill status={s}/>;
+ return <Pill tone={['FAILED','NOK','REJECTED'].includes(s)?'bad':['PENDING','DRAFT','WARNING'].includes(s)?'warn':'mute'}>{s||'—'}</Pill>;
 }
-
-export default StatusBadge;

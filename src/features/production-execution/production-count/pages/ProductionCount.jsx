@@ -1,6 +1,9 @@
-import ExecutionReport from '../../../../shared/operations/ExecutionReport.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import ProductionPulse from '../../../../shared/design/ProductionPulse.jsx';
+import { PageHead, Btn, SearchBox } from "../../../../shared/ui/Kit.jsx";
+import RuntimeInsights from "../../../../shared/components/RuntimeInsights.jsx";
+import ConfigFlow from "../../../../shared/components/ConfigFlow.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Settings2 as ConfigIcon, Play as PlayIcon, Plus as PlusIcon } from 'lucide-react';
+
 
 
 import Table from '../../../../shared/components/SmartTable.jsx';
@@ -50,7 +53,6 @@ import productionCountService, {
     executeProductionCount,
     exportProductionCountReport,
     getProductionCountMaster,
-    getProductionCountReport,
     getProductionCountRuntime,
     softDeleteProductionCountConfig,
     updateProductionCountConfig
@@ -69,8 +71,6 @@ const VIEW_RUNTIME =
     "RUNTIME";
 
 
-const VIEW_REPORT =
-    "REPORT";
 
 
 // ============================================================
@@ -1068,8 +1068,9 @@ const ProductionCount =
             setActiveView
         ] =
             useState(
-                VIEW_CONFIG
+                VIEW_RUNTIME
             );
+    const [configOpen, setConfigOpen] = useState(false);
 
 
         const [
@@ -2284,47 +2285,6 @@ const ProductionCount =
 
 
         // ====================================================
-        // REPORT QUERY
-        // ====================================================
-
-        const reportQuery =
-            useQuery({
-
-                queryKey: [
-                    "production-count",
-                    "report",
-                    runtimeApiFilters
-                ],
-
-                queryFn:
-                    () =>
-                        getProductionCountReport(
-                            runtimeApiFilters
-                        ),
-
-                enabled:
-                    activeView ===
-                    VIEW_REPORT
-            });
-
-
-        const reportRows =
-            productionCountService
-                .getEventRows(
-                    reportQuery
-                        .data
-                        ?.data
-                );
-
-
-        const reportMeta =
-            reportQuery
-                .data
-                ?.meta ||
-            {};
-
-
-        // ====================================================
         // REFRESH
         // ====================================================
 
@@ -2993,11 +2953,6 @@ const ProductionCount =
                         activeView ===
                         VIEW_RUNTIME
                             ? runtimeQuery.refetch()
-                            : Promise.resolve(),
-
-                        activeView ===
-                        VIEW_REPORT
-                            ? reportQuery.refetch()
                             : Promise.resolve()
                     ]);
 
@@ -3040,237 +2995,31 @@ const ProductionCount =
             <>
 
 
-<div className="pc-page">
+<div className="pc-page container-fluid ox-master-scope">
 
                 {/* =================================================
                     LOCAL PAGE STYLE
                 ================================================== */}
 
                 <style>{`
-
-                    .pc-page {
-                        padding: 22px;
-                        background: #f4f6fb;
-                        min-height: 100vh;
-                    }
-
-                    .pc-card {
-                        background: #ffffff;
-                        border: 1px solid #e5e9f2;
-                        border-radius: 12px;
-                        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
-                    }
-
-                    .pc-title {
-                        margin: 0;
-                        font-size: 22px;
-                        font-weight: 700;
-                        color: #1f2d3d;
-                    }
-
-                    .pc-subtitle {
-                        margin-top: 4px;
-                        color: #748094;
-                        font-size: 13px;
-                    }
-
-                    .pc-btn-primary {
-                        background: #314965 !important;
-                        border-color: #314965 !important;
-                        color: #ffffff !important;
-                        font-weight: 600;
-                    }
-
-                    .pc-btn-primary:hover {
-                        background: #25364e !important;
-                        border-color: #25364e !important;
-                    }
-
-                    .pc-btn-outline {
-                        background: #ffffff !important;
-                        color: #314965 !important;
-                        border: 1px solid #314965 !important;
-                        font-weight: 600;
-                    }
-
-                    .pc-btn-outline:hover {
-                        background: #314965 !important;
-                        color: #ffffff !important;
-                    }
-
-                    .pc-tabs {
-                        display: flex;
-                        gap: 8px;
-                        flex-wrap: wrap;
-                    }
-
-                    .pc-tab {
-                        border: 1px solid #d9dce5;
-                        background: #ffffff;
-                        color: #566176;
-                        font-weight: 600;
-                        padding: 8px 15px;
-                        border-radius: 7px;
-                        transition: 0.2s ease;
-                    }
-
-                    .pc-tab:hover {
-                        border-color: #314965;
-                        color: #314965;
-                    }
-
-                    .pc-tab.active {
-                        border-color: #314965;
-                        background: #f1f4f8;
-                        color: #314965;
-                    }
-
-                    .pc-stat {
-                        border: 1px solid #e5e9f2;
-                        border-radius: 10px;
-                        padding: 14px;
-                        background: #ffffff;
-                        height: 100%;
-                    }
-
-                    .pc-stat-icon {
-                        width: 40px;
-                        height: 40px;
-                        border-radius: 9px;
-                        background: #f1f4f8;
-                        color: #314965;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        font-size: 18px;
-                    }
-
-                    .pc-stat-value {
-                        font-size: 20px;
-                        font-weight: 700;
-                        color: #263449;
-                    }
-
-                    .pc-stat-label {
-                        color: #758195;
-                        font-size: 12px;
-                    }
-
-                    .pc-toolbar {
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        gap: 12px;
-                        flex-wrap: wrap;
-                    }
-
-                    .pc-search {
-                        position: relative;
-                        width: 340px;
-                        max-width: 100%;
-                    }
-
-                    .pc-search svg {
-                        position: absolute;
-                        left: 11px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        color: #8792a5;
-                    }
-
-                    .pc-search input {
-                        padding-left: 34px;
-                    }
-
-                    .pc-table-wrap {
-                        border: 1px solid #e4e7ee;
-                        border-radius: 9px;
-                        overflow: auto;
-                    }
-
-                    .pc-table {
-                        margin: 0;
-                        white-space: nowrap;
-                    }
-
-                    .pc-table thead th {
-                        background: #1c2d45;
-                        color: #ffffff;
-                        border-color: #1c2d45;
-                        font-size: 12px;
-                        font-weight: 700;
-                        padding: 12px;
-                    }
-
-                    .pc-table tbody td {
-                        vertical-align: middle;
-                        padding: 11px 12px;
-                        color: #364152;
-                        font-size: 13px;
-                    }
-
-                    .pc-empty {
+.pc-empty{
                         text-align: center;
                         color: #8a94a6 !important;
                         padding: 30px !important;
                     }
 
-                    .pc-edit {
-                        background: #ffffff !important;
-                        border: 1px solid #314965 !important;
-                        color: #314965 !important;
-                        font-size: 12px;
-                        font-weight: 600;
-                        padding: 5px 10px;
-                    }
-
-                    .pc-edit:hover {
-                        background: #314965 !important;
-                        color: #ffffff !important;
-                    }
-
-                    .pc-delete {
-                        background: #ffffff !important;
-                        border: 1px solid #dc3545 !important;
-                        color: #dc3545 !important;
-                        font-size: 12px;
-                        font-weight: 600;
-                        padding: 5px 10px;
-                    }
-
-                    .pc-delete:hover {
-                        background: #dc3545 !important;
-                        color: #ffffff !important;
-                    }
-
-                    .pc-modal .modal-content {
-                        border: none;
-                        border-radius: 12px;
-                        overflow: hidden;
-                    }
-
-                    .pc-modal .modal-header {
-                        background: #1c2d45;
-                        color: #ffffff;
-                        border: none;
-                    }
-
-                    .pc-modal .btn-close {
-                        filter: invert(1);
-                    }
-
-                    .pc-label {
+.pc-label{
                         color: #354154;
                         font-size: 12px;
                         font-weight: 700;
                         margin-bottom: 5px;
                     }
 
-                    .pc-required {
+.pc-required{
                         color: #dc3545;
                     }
 
-                    .pc-filter {
+.pc-filter{
                         padding: 15px;
                         border: 1px solid #e5e9f2;
                         border-radius: 9px;
@@ -3278,7 +3027,7 @@ const ProductionCount =
                         margin-bottom: 15px;
                     }
 
-                    .pc-context {
+.pc-context{
                         border: 1px solid #f1cebc;
                         background: #f6f8fa;
                         color: #865038;
@@ -3287,107 +3036,29 @@ const ProductionCount =
                         font-size: 13px;
                     }
 
-                    .pc-context-value {
+.pc-context-value{
                         color: #222f3e;
                         font-weight: 600;
                     }
 
-                    @media (max-width: 768px) {
 
-                        .pc-page {
-                            padding: 12px;
-                        }
 
-                        .pc-search {
-                            width: 100%;
-                        }
-
-                        .pc-toolbar {
-                            align-items: stretch;
-                        }
-                    }
-
-                `}</style>
+                
+`}</style>
 
 
                 {/* =================================================
                     HEADER
                 ================================================== */}
 
-                <Card className="pc-card mb-3">
-
-                    <Card.Body>
-
-                        <Row
-                            className="align-items-center g-3"
-                        >
-
-                            <Col lg={7}>
-
-                                <h4 className="pc-title">
-                                    Production Count
-                                </h4>
-
-                                <div className="pc-subtitle">
-                                    Configure production counting,
-                                    record actual output and separate
-                                    process throughput from finished
-                                    line output.
-                                </div>
-
-                            </Col>
-
-
-                            <Col lg={5}>
-
-                                <div className="d-flex justify-content-lg-end gap-2 flex-wrap">
-
-                                    <Button
-                                        className="pc-btn-outline"
-                                        onClick={
-                                            handleRefresh
-                                        }
-                                    >
-                                        <ArrowClockwise className="me-1" />
-
-                                        Refresh
-                                    </Button>
-
-
-                                    <Button
-                                        className="pc-btn-outline"
-                                        onClick={() =>
-                                            setActiveView(
-                                                VIEW_RUNTIME
-                                            )
-                                        }
-                                    >
-                                        <BarChartLine className="me-1" />
-
-                                        Runtime
-                                    </Button>
-
-
-                                    <Button
-                                        className="pc-btn-primary"
-                                        onClick={
-                                            openExecute
-                                        }
-                                    >
-                                        <PlayFill className="me-1" />
-
-                                        Record Count
-                                    </Button>
-
-                                </div>
-
-                            </Col>
-
-                        </Row>
-
-                    </Card.Body>
-
-                </Card>
+                <PageHead crumb="PRODUCTION EXECUTION" title="Production Count" subtitle="Configure counting, record actual output and separate process throughput from line output">
+                <div className="kit-head__actions">
+                    <Btn onClick={() => setConfigOpen(true)} icon={<ConfigIcon size={15} />}>Configuration</Btn>
+                    <Button className="ox-kit-add" onClick={openExecute}>
+                        <PlayIcon size={15} /> Record Count
+                    </Button>
+                </div>
+            </PageHead>
 
 
                 {/* =================================================
@@ -3429,140 +3100,11 @@ const ProductionCount =
                 {/* =================================================
                     CONFIG SUMMARY
                 ================================================== */}
-
-                <Row className="g-3 mb-3">
-
-                    <Col md={3}>
-
-                        <div className="pc-stat">
-
-                            <div className="d-flex align-items-center gap-3">
-
-                                <div className="pc-stat-icon">
-                                    <ClipboardData />
-                                </div>
-
-                                <div>
-
-                                    <div className="pc-stat-value">
-                                        {
-                                            configRows.length
-                                        }
-                                    </div>
-
-                                    <div className="pc-stat-label">
-                                        Total Configurations
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="pc-stat">
-
-                            <div className="d-flex align-items-center gap-3">
-
-                                <div className="pc-stat-icon">
-                                    <CheckCircleFill />
-                                </div>
-
-                                <div>
-
-                                    <div className="pc-stat-value">
-                                        {
-                                            activeConfigCount
-                                        }
-                                    </div>
-
-                                    <div className="pc-stat-label">
-                                        Active Configurations
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="pc-stat">
-
-                            <div className="d-flex align-items-center gap-3">
-
-                                <div className="pc-stat-icon">
-                                    <Speedometer2 />
-                                </div>
-
-                                <div>
-
-                                    <div className="pc-stat-value">
-                                        {
-                                            processConfigCount
-                                        }
-                                    </div>
-
-                                    <div className="pc-stat-label">
-                                        Process Counters
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="pc-stat">
-
-                            <div className="d-flex align-items-center gap-3">
-
-                                <div className="pc-stat-icon">
-                                    <BoxSeam />
-                                </div>
-
-                                <div>
-
-                                    <div className="pc-stat-value">
-                                        {
-                                            finalOutputConfigCount
-                                        }
-                                    </div>
-
-                                    <div className="pc-stat-label">
-                                        Final Output Counters
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-
-                {/* =================================================
+      {/* =================================================
                     MAIN CARD
                 ================================================== */}
 
-                <Card className="pc-card">
+                <Card className="ox-plan-shell">
 
                     <Card.Body>
 
@@ -3570,114 +3112,33 @@ const ProductionCount =
                             TABS
                         ========================================== */}
 
-                        <div className="pc-tabs mb-3">
-
-                            <button
-                                type="button"
-                                className={
-                                    `pc-tab ${
-                                        activeView ===
-                                        VIEW_CONFIG
-                                            ? "active"
-                                            : ""
-                                    }`
-                                }
-                                onClick={() =>
-                                    setActiveView(
-                                        VIEW_CONFIG
-                                    )
-                                }
-                            >
-                                Configuration
-                            </button>
-
-
-                            <button
-                                type="button"
-                                className={
-                                    `pc-tab ${
-                                        activeView ===
-                                        VIEW_RUNTIME
-                                            ? "active"
-                                            : ""
-                                    }`
-                                }
-                                onClick={() =>
-                                    setActiveView(
-                                        VIEW_RUNTIME
-                                    )
-                                }
-                            >
-                                Runtime
-                            </button>
-
-
-                            <button
-                                type="button"
-                                className={
-                                    `pc-tab ${
-                                        activeView ===
-                                        VIEW_REPORT
-                                            ? "active"
-                                            : ""
-                                    }`
-                                }
-                                onClick={() =>
-                                    setActiveView(
-                                        VIEW_REPORT
-                                    )
-                                }
-                            >
-                                Report
-                            </button>
-
-                        </div>
+                        
 
 
                         {/* =========================================
                             CONFIGURATION VIEW
                         ========================================== */}
 
-                        {
-                            activeView ===
-                            VIEW_CONFIG && (
+                        <Modal show={configOpen} onHide={() => setConfigOpen(false)} size="xl" centered className="master-data-drawer ox-master-scope ox-plan-wide">
+          <Modal.Header closeButton><Modal.Title>Configuration</Modal.Title></Modal.Header>
+          <Modal.Body>
+            <ConfigFlow steps={[
+              { key: "config", title: "Count configuration", hint: "What is counted, where, and at which scope", count: configRows.length, type: "config" },
+              { key: "record", title: "Record count", hint: "Manual or API entry of produced quantity", type: "action" },
+              { key: "monitor", title: "Monitor runtime", hint: "Charts and event log on this page", type: "view" }
+            ]} active="config" onSelect={(key) => { if (key === "record") { setConfigOpen(false); openExecute(); } if (key === "monitor") setConfigOpen(false); }} />
+            {
+                            configOpen && (
 
                                 <>
 
-                                    <div className="pc-toolbar mb-3">
-
-                                        <div className="pc-search">
-
-                                            <Search />
-
-                                            <Form.Control
-                                                placeholder="Search machine, process, signal, scope..."
-                                                value={
-                                                    searchText
-                                                }
-                                                onChange={
-                                                    event =>
-                                                        setSearchText(
-                                                            event.target.value
-                                                        )
-                                                }
-                                            />
-
-                                        </div>
-
-
-                                        <Button
-                                            className="pc-btn-primary"
-                                            onClick={
-                                                openCreateConfig
-                                            }
-                                        >
-                                            <Plus className="me-1" />
-
-                                            Add Count Configuration
-                                        </Button>
-
-                                    </div>
+                                    <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters" />
+                <div className="ox-kit-toolbar__right">
+                  <SearchBox value={searchText} onChange={setSearchText} placeholder="Search machine, process, signal, scope..." />
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={openCreateConfig}>Add Count Configuration</Btn>
+                </div>
+              </div>
 
 
                                     <div className="text-muted small mb-2">
@@ -3685,10 +3146,10 @@ const ProductionCount =
                                     </div>
 
 
-                                    <div className="pc-table-wrap">
+                                    <div className="ox-plan-frame">
 
                                         <Table
-                                            className="pc-table"
+                                            className="ox-plan-grid"
                                             hover
                                         >
 
@@ -3952,7 +3413,7 @@ const ProductionCount =
                                                                                     <div className="d-flex gap-2">
 
                                                                                         <Button
-                                                                                            className="pc-edit"
+                                                                                            variant="outline-primary" size="sm"
                                                                                             onClick={() =>
                                                                                                 openEditConfig(
                                                                                                     row
@@ -3971,7 +3432,7 @@ const ProductionCount =
                                                                                             ) && (
 
                                                                                                 <Button
-                                                                                                    className="pc-delete"
+                                                                                                    variant="outline-danger" size="sm"
                                                                                                     onClick={() =>
                                                                                                         deactivateConfig(
                                                                                                             row
@@ -4003,19 +3464,33 @@ const ProductionCount =
                                 </>
                             )
                         }
+          </Modal.Body>
+        </Modal>
 
 
                         {/* =========================================
                             RUNTIME VIEW
                         ========================================== */}
 
-                        {
-                            activeView ===
-                            VIEW_RUNTIME && (
-
-                                <>
-
-                                    <RuntimeFilterPanel
+                        <RuntimeInsights
+            rows={runtimeRows}
+            loading={runtimeQuery.isFetching}
+            refreshing={runtimeQuery.isFetching}
+            title="Production count events"
+            timeOf={(r) => r.event_ts}
+            dims={[
+              { key: "machine", label: "Machine", get: (r) => { const m = machineMap.get(String(r.machine_id)); return m ? machineLabel(m) : r.machine_id; } },
+              { key: "process", label: "Process", get: (r) => { const p = processMap.get(String(r.process_id)); return p ? processLabel(p) : r.process_id; } },
+              { key: "type", label: "Event", get: (r) => r.event_type },
+              { key: "scope", label: "Scope", get: (r) => r.count_scope },
+              { key: "shift", label: "Shift", get: (r) => (r.shift_id == null ? null : `Shift ${r.shift_id}`) }
+            ]}
+            statusOf={(r) => r.result_status}
+            statusLabel="Result"
+            metric={{ label: "Quantity", get: (r) => r.count_qty, agg: "sum" }}
+            onRefresh={handleRefresh}
+            onExport={handleExport}
+            filtersNode={<RuntimeFilterPanel
                                         filters={
                                             runtimeFilters
                                         }
@@ -4052,214 +3527,15 @@ const ProductionCount =
                                                 runtimeFilterInitialState
                                             );
                                         }}
-                                    />
+                                    />}
+          >
+            {(rows) => <ProductionEventTable rows={rows} machineMap={machineMap} processMap={processMap} loading={false} />}
+          </RuntimeInsights>
 
 
-                                    <ProductionPulse records={runtimeRows} machineMap={machineMap} processMap={processMap}/>
-<ProductionEventTable
-                                        rows={
-                                            runtimeRows
-                                        }
+                        
 
-                                        machineMap={
-                                            machineMap
-                                        }
-
-                                        processMap={
-                                            processMap
-                                        }
-
-                                        loading={
-                                            runtimeQuery.isFetching
-                                        }
-                                    />
-
-                                </>
-                            )
-                        }
-
-
-                        {/* =========================================
-                            REPORT VIEW
-                        ========================================== */}
-
-                        {
-                            activeView ===
-                            VIEW_REPORT && (
-
-                                <>
-
-                                    <RuntimeFilterPanel
-                                        filters={
-                                            runtimeFilters
-                                        }
-
-                                        setFilters={
-                                            setRuntimeFilters
-                                        }
-
-                                        companies={
-                                            companies
-                                        }
-
-                                        machines={
-                                            machines
-                                        }
-
-                                        processes={
-                                            processes
-                                        }
-
-                                        onApply={() =>
-                                            setAppliedRuntimeFilters({
-                                                ...runtimeFilters
-                                            })
-                                        }
-
-                                        onClear={() => {
-
-                                            setRuntimeFilters(
-                                                runtimeFilterInitialState
-                                            );
-
-                                            setAppliedRuntimeFilters(
-                                                runtimeFilterInitialState
-                                            );
-                                        }}
-                                    />
-
-
-                                    <Row className="g-3 mb-3">
-
-                                        <Col md={3}>
-
-                                            <div className="pc-stat">
-
-                                                <div className="pc-stat-label">
-                                                    Total Events
-                                                </div>
-
-                                                <div className="pc-stat-value mt-1">
-                                                    {
-                                                        Number(
-                                                            reportMeta.total_events ||
-                                                            0
-                                                        )
-                                                    }
-                                                </div>
-
-                                            </div>
-
-                                        </Col>
-
-
-                                        <Col md={3}>
-
-                                            <div className="pc-stat">
-
-                                                <div className="pc-stat-label">
-                                                    Process Quantity
-                                                </div>
-
-                                                <div className="pc-stat-value mt-1">
-                                                    {
-                                                        Number(
-                                                            reportMeta.process_qty ||
-                                                            0
-                                                        )
-                                                    }
-                                                </div>
-
-                                            </div>
-
-                                        </Col>
-
-
-                                        <Col md={3}>
-
-                                            <div className="pc-stat">
-
-                                                <div className="pc-stat-label">
-                                                    Final Output
-                                                </div>
-
-                                                <div className="pc-stat-value mt-1">
-                                                    {
-                                                        Number(
-                                                            reportMeta.final_output_qty ||
-                                                            0
-                                                        )
-                                                    }
-                                                </div>
-
-                                            </div>
-
-                                        </Col>
-
-
-                                        <Col md={3}>
-
-                                            <div className="pc-stat">
-
-                                                <div className="pc-stat-label">
-                                                    Finished Quantity
-                                                </div>
-
-                                                <div className="pc-stat-value mt-1">
-                                                    {
-                                                        Number(
-                                                            reportMeta.finished_qty ||
-                                                            0
-                                                        )
-                                                    }
-                                                </div>
-
-                                                <small className="text-muted">
-                                                    FINAL_OUTPUT only
-                                                </small>
-
-                                            </div>
-
-                                        </Col>
-
-                                    </Row>
-
-
-                                    <div className="d-flex justify-content-end mb-3">
-
-                                        <Button
-                                            className="pc-btn-outline"
-                                            onClick={
-                                                handleExport
-                                            }
-                                        >
-                                            Export CSV
-                                        </Button>
-
-                                    </div>
-
-
-                                    <ExecutionReport records={reportRows} kind="production" machineMap={machineMap} processMap={processMap}/><ProductionEventTable
-                                        rows={
-                                            reportRows
-                                        }
-
-                                        machineMap={
-                                            machineMap
-                                        }
-
-                                        processMap={
-                                            processMap
-                                        }
-
-                                        loading={
-                                            reportQuery.isFetching
-                                        }
-                                    />
-
-                                </>
-                            )
-                        }
+                        
 
                     </Card.Body>
 
@@ -4282,7 +3558,7 @@ const ProductionCount =
                     centered
                     size="xl"
                     backdrop="static"
-                    className="pc-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -5184,7 +4460,6 @@ const ProductionCount =
 
                             <Button
                                 type="submit"
-                                className="pc-btn-primary"
                                 disabled={
                                     configMutation.isPending
                                 }
@@ -5219,7 +4494,7 @@ const ProductionCount =
                     centered
                     size="xl"
                     backdrop="static"
-                    className="pc-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -5978,7 +5253,6 @@ const ProductionCount =
 
                             <Button
                                 type="submit"
-                                className="pc-btn-primary"
                                 disabled={
                                     executeMutation.isPending ||
                                     planEntriesQuery.isLoading
@@ -6425,7 +5699,6 @@ const RuntimeFilterPanel =
 
 
                     <Button
-                        className="pc-btn-primary"
                         onClick={
                             onApply
                         }
@@ -6453,10 +5726,10 @@ const ProductionEventTable =
         loading
     }) => (
 
-        <div className="pc-table-wrap">
+        <div className="ox-plan-frame">
 
             <Table
-                className="pc-table"
+                className="ox-plan-grid"
                 hover
             >
 

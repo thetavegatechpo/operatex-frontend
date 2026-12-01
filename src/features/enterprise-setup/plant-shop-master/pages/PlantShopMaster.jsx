@@ -1,4 +1,11 @@
+import EnterpriseModal from "../../shared/EnterpriseModal.jsx";
+import EnterpriseConfigHub from "../../shared/EnterpriseConfigHub.jsx";
+import { PageHead, Btn } from "../../shared/ui/Kit.jsx";
+import { Plus as EsPlus } from "react-bootstrap-icons";
+/* eslint-disable no-unused-vars */
 import "../../EnterpriseSetupClean.css";
+import "../../EnterpriseSetupPro.css";
+import EsSearch from "../../shared/EsSearch.jsx";
 import { getWorkspaceContext } from "../../company-master/api/workspaceContext.js";
 
 import Table from '../../../../shared/components/SmartTable.jsx';
@@ -23,7 +30,6 @@ import {
 
     Col,
 
-    Modal,
 
     Form,
 
@@ -58,6 +64,9 @@ import {
 } from "react-bootstrap-icons";
 
 import "./PlantShopMaster.css";
+import "../../shared/EnterpriseSetupUnified.css";
+
+const Modal = EnterpriseModal;
 
 function PlantShopMaster() {
 
@@ -892,7 +901,7 @@ const saveShop = async () => {
 
         <>
 
-<div className="plant-shop-master container-fluid">
+<div className="plant-shop-master container-fluid master-page es-enterprise-page">
                         {/* ========================================= */}
             {/* Toast */}
             {/* ========================================= */}
@@ -931,168 +940,17 @@ const saveShop = async () => {
             {/* Page Header */}
             {/* ========================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-
-                                Plant & Shop Master
-
-                            </h3>
-
-                            <small className="text-muted">
-
-                                Enterprise Setup /
-
-                                Plant Shop Master
-
-                            </small>
-
-                        </Col>
-
-                        <Col
-
-                            xs="auto"
-
-                            className="d-flex"
-
-                        >
-
-                            <Button
-
-                                variant="success"
-
-                                className="me-2"
-
-                                onClick={openAddPlant}
-
-                            >
-
-                                
-
-                                {" "}
-
-                                Add Plant
-
-                            </Button>
-
-                            <Button
-
-                                variant="primary"
-
-                                onClick={openAddShop}
-
-                            >
-
-                                
-
-                                {" "}
-
-                                Add Shop
-
-                            </Button>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <PageHead crumb="Enterprise Setup" title="Plant & Shop Master" subtitle="Manage plants, shops and their organization across the enterprise.">
+                
+                <Btn variant="solid" icon={<EsPlus size={17} />} onClick={openAddPlant}>Add Plant</Btn>
+                <Btn variant="solid" icon={<EsPlus size={17} />} onClick={openAddShop}>Add Shop</Btn>
+            </PageHead>
 
             {/* ========================================= */}
             {/* Search Toolbar */}
             {/* ========================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="g-3">
-
-                        <Col md={5}>
-
-                            <InputGroup>
-
-                                <InputGroup.Text>
-
-                                    <Search />
-
-                                </InputGroup.Text>
-
-                                <FormControl
-
-                                    placeholder="Search Plant / Shop..."
-
-                                    value={searchText}
-
-                                    onChange={(e)=>
-
-                                        setSearchText(
-
-                                            e.target.value
-
-                                        )
-
-                                    }
-
-                                />
-
-                            </InputGroup>
-
-                        </Col>
-
-                        
-
-                        <Col
-
-                            md={5}
-
-                            className="text-md-end"
-
-                        >
-
-                            <Button
-
-                                variant="outline-secondary"
-
-                                className="me-2"
-
-                                onClick={loadMaster}
-
-                            >
-
-                                Refresh
-
-                            </Button>
-
-                            <Button
-
-                                variant="outline-success"
-
-                                className="me-2"
-
-                                onClick={exportMaster}
-
-                            >
-
-                                <Download />
-
-                            </Button>
-
-                           
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <EsSearch value={searchText} onChange={setSearchText} placeholder="Search plant / shop..." />
 
             {/* ========================================= */}
             {/* Plant / Shop Table */}

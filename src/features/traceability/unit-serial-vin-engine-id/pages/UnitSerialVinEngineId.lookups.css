@@ -1,0 +1,15 @@
+
+/* Name-based master selectors — ids are stored only in React state. */
+.uxi-lookup{position:relative;min-width:0;display:flex;flex-direction:column;gap:6px}
+.uxi-lookup-label{font-size:12px;font-weight:700;color:#294567}
+.uxi-required{color:#dc3545}
+.uxi-lookup-input-wrap{position:relative}
+.uxi-lookup-input{width:100%;height:40px;padding:9px 38px 9px 12px;border:1px solid #cbd9ed;border-radius:8px;background:#fff;color:#132e50;outline:none;font-size:13px;box-sizing:border-box}
+.uxi-lookup-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.uxi-lookup-input:disabled{background:#f4f7fb;cursor:not-allowed}
+.uxi-lookup-clear{position:absolute;right:6px;top:5px;height:29px;width:29px;border:0;background:transparent;color:#597293;cursor:pointer;font-size:20px}
+.uxi-lookup-menu{position:absolute;z-index:250;top:calc(100% + 4px);left:0;right:0;max-height:184px;overflow-y:auto;background:#fff;border:1px solid #c5d6ed;border-radius:9px;box-shadow:0 9px 26px rgba(11,35,70,.18);padding:4px}
+.uxi-lookup-option{display:block;width:100%;padding:10px;border:0;background:transparent;color:#183653;font-size:12px;text-align:left;cursor:pointer;border-radius:5px}
+.uxi-lookup-option:hover,.uxi-lookup-highlight{background:#eaf1ff;color:#1454c4}
+.uxi-lookup-empty{padding:12px;font-size:12px;color:#6c819e}
+.uxi-lookup small{font-size:11px;color:#667d9b}

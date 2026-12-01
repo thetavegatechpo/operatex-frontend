@@ -1,157 +1,36 @@
 import api from "../../../../shared/api/client.js";
 
-
+const BASE = "/shift-calendar";
 
 const shiftService = {
+    // ---------- Shift master ----------
+    getLineAssignments: () => api.get(`${BASE}/master/line-assignments`),
+    saveLineAssignments: (id, line_ids) => api.put(`${BASE}/master/${id}/lines`, { line_ids }),
+    getMaster: () => api.get(`${BASE}/master`),
+    getMasterById: (id) => api.get(`${BASE}/master/${id}`),
+    createMaster: (data) => api.post(`${BASE}/master`, data),
+    updateMaster: (id, data) => api.put(`${BASE}/master/${id}`, data),
+    deleteMaster: (id) => api.delete(`${BASE}/master/${id}`),
 
-    // =====================================================
-    // SHIFT MASTER
-    // =====================================================
+    // ---------- Configuration (breaks / calendar / holidays) ----------
+    getConfig: () => api.get(`${BASE}/config`),
+    getConfigById: (id) => api.get(`${BASE}/config/${id}`),
+    getBreaks: (shiftId) => api.get(`${BASE}/config/${shiftId}/breaks`),
+    getCalendars: (shiftId) => api.get(`${BASE}/config/${shiftId}/calendars`),
+    getHolidays: (shiftId) => api.get(`${BASE}/config/${shiftId}/holidays`),
+    saveConfig: (data) => api.post(`${BASE}/config`, data),
+    // data must include config_type (BREAK | CALENDAR | HOLIDAY)
+    updateConfig: (id, data) => api.put(`${BASE}/config/${id}`, data),
+    deleteConfig: (id, configType) =>
+        api.delete(`${BASE}/config/${id}`, { params: { config_type: configType } }),
 
-    getMaster() {
+    // ---------- Runtime / execute ----------
+    getRuntime: (params) => api.get(`${BASE}/runtime`, { params }),
+    execute: (data) => api.post(`${BASE}/execute`, data),
 
-        return api.get(
-
-            "/shift-calendar/master"
-
-        );
-
-    },
-
-    createMaster(data) {
-
-        return api.post(
-
-            "/shift-calendar/master",
-
-            data
-
-        );
-
-    },
-
-    updateMaster(id, data) {
-
-        return api.put(
-
-            `/shift-calendar/master/${id}`,
-
-            data
-
-        );
-
-    },
-
-// =====================================================
-// CONFIGURATION
-// =====================================================
-
-getConfig() {
-
-    return api.get(
-        "/shift-calendar/config"
-    );
-
-},
-
-getBreaks(shiftId) {
-
-    return api.get(
-        `/shift-calendar/config/${shiftId}/breaks`
-    );
-
-},
-
-getCalendars(shiftId) {
-
-    return api.get(
-        `/shift-calendar/config/${shiftId}/calendars`
-    );
-
-},
-
-getHolidays(shiftId) {
-
-    return api.get(
-        `/shift-calendar/config/${shiftId}/holidays`
-    );
-
-},
-
-saveConfig(data) {
-
-    return api.post(
-        "/shift-calendar/config",
-        data
-    );
-
-},
-    // =====================================================
-    // RUNTIME
-    // =====================================================
-
-    getRuntime() {
-
-        return api.get(
-
-            "/shift-calendar/runtime"
-
-        );
-
-    },
-
-    // =====================================================
-    // EXECUTE
-    // =====================================================
-
-    execute(data) {
-
-        return api.post(
-
-            "/shift-calendar/execute",
-
-            data
-
-        );
-
-    },
-
-    // =====================================================
-    // REPORT
-    // =====================================================
-
-    getReport() {
-
-        return api.get(
-
-            "/shift-calendar/report"
-
-        );
-
-    },
-
-    // =====================================================
-    // EXPORT
-    // =====================================================
-
-    exportData(data) {
-
-        return api.post(
-
-            "/shift-calendar/export",
-
-            data,
-
-            {
-
-                responseType: "blob"
-
-            }
-
-        );
-
-    }
-
+    // ---------- Report / export ----------
+    getReport: (params) => api.get(`${BASE}/report`, { params }),
+    exportData: (data) => api.post(`${BASE}/export`, data, { responseType: "blob" }),
 };
 
 export default shiftService;

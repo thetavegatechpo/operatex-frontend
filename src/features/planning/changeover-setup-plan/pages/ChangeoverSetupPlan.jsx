@@ -1,6 +1,6 @@
-import EventJourney from '../../../../shared/operations/EventJourney.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import PlanningBoard from '../../../../shared/operations/PlanningBoard.jsx';
+import { PageHead, Segmented, SearchBox, Btn } from "../../../../shared/ui/Kit.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Play as PlayIcon, Plus as PlusIcon, RefreshCw as RefreshIcon } from 'lucide-react';
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 import React, {
@@ -3447,216 +3447,33 @@ const ChangeoverSetupPlan =
 
             <>
 
-<div className="csp-page">
+<div className="csp-page container-fluid ox-master-scope">
 
                 <style>{`
-
-                    .csp-page {
-                        min-height: 100vh;
-                        background: #f4f6fb;
-                        padding: 22px;
-                    }
-
-                    .csp-card {
-                        background: #ffffff;
-                        border: 1px solid #e4e8f0;
-                        border-radius: 12px;
-                        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
-                    }
-
-                    .csp-title {
-                        margin: 0;
-                        font-size: 22px;
-                        font-weight: 700;
-                        color: #1f2d3d;
-                    }
-
-                    .csp-subtitle {
-                        margin-top: 4px;
-                        font-size: 13px;
-                        color: #748094;
-                    }
-
-                    .csp-btn-primary {
-                        background: #b74a26;
-                        border-color: #b74a26;
-                        font-weight: 600;
-                    }
-
-                    .csp-btn-primary:hover,
-                    .csp-btn-primary:focus {
-                        background: #5d3dd6;
-                        border-color: #5d3dd6;
-                    }
-
-                    .csp-btn-outline {
-                        background: #ffffff;
-                        color: #b74a26;
-                        border: 1px solid #b74a26;
-                        font-weight: 600;
-                    }
-
-                    .csp-btn-outline:hover {
-                        background: #b74a26;
-                        color: #ffffff;
-                    }
-
-                    .csp-tabs {
-                        display: flex;
-                        gap: 8px;
-                        flex-wrap: wrap;
-                    }
-
-                    .csp-tab {
-                        border: 1px solid #d9dce5;
-                        border-radius: 7px;
-                        background: #ffffff;
-                        color: #566176;
-                        font-weight: 600;
-                        padding: 8px 15px;
-                    }
-
-                    .csp-tab.active {
-                        background: #f1edff;
-                        color: #b74a26;
-                        border-color: #b74a26;
-                    }
-
-                    .csp-stat {
-                        padding: 15px;
-                        border-radius: 11px;
-                        border: 1px solid #e5e9f2;
-                        background: #ffffff;
-                        height: 100%;
-                    }
-
-                    .csp-stat-icon {
-                        width: 40px;
-                        height: 40px;
-                        border-radius: 9px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        background: #f1edff;
-                        color: #b74a26;
-                        font-size: 18px;
-                    }
-
-                    .csp-stat-value {
-                        color: #263449;
-                        font-size: 21px;
-                        font-weight: 700;
-                    }
-
-                    .csp-stat-label {
-                        color: #758195;
-                        font-size: 12px;
-                    }
-
-                    .csp-toolbar {
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        flex-wrap: wrap;
-                        gap: 12px;
-                    }
-
-                    .csp-search {
-                        position: relative;
-                        width: 330px;
-                        max-width: 100%;
-                    }
-
-                    .csp-search svg {
-                        position: absolute;
-                        left: 11px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        color: #8792a5;
-                    }
-
-                    .csp-search input {
-                        padding-left: 34px;
-                    }
-
-                    .csp-master-select {
-                        min-width: 220px;
-                    }
-
-                    .csp-table-wrap {
+.csp-table-wrap{
                         border: 1px solid #e4e7ee;
                         border-radius: 9px;
                         overflow: auto;
                     }
 
-                    .csp-table {
-                        margin: 0;
-                        white-space: nowrap;
-                    }
-
-                    .csp-table thead th {
-                        padding: 12px;
-                        background: #1d2d45;
-                        color: #ffffff;
-                        border-color: #1d2d45;
-                        font-size: 12px;
-                        font-weight: 700;
-                    }
-
-                    .csp-table tbody td {
-                        vertical-align: middle;
-                        padding: 11px 12px;
-                        color: #364152;
-                        font-size: 13px;
-                    }
-
-                    .csp-empty {
+.csp-empty{
                         text-align: center;
                         padding: 30px !important;
                         color: #8a94a6 !important;
                     }
 
-                    .csp-edit {
-                        background: #ffffff;
-                        color: #b74a26;
-                        border: 1px solid #b74a26;
-                        font-size: 12px;
-                        font-weight: 600;
-                    }
-
-                    .csp-edit:hover {
-                        background: #b74a26;
-                        color: #ffffff;
-                    }
-
-                    .csp-modal .modal-content {
-                        border: none;
-                        border-radius: 12px;
-                        overflow: hidden;
-                    }
-
-                    .csp-modal .modal-header {
-                        background: #1d2d45;
-                        color: #ffffff;
-                        border: none;
-                    }
-
-                    .csp-modal .btn-close {
-                        filter: invert(1);
-                    }
-
-                    .csp-label {
+.csp-label{
                         margin-bottom: 5px;
                         color: #354154;
                         font-size: 12px;
                         font-weight: 700;
                     }
 
-                    .csp-required {
+.csp-required{
                         color: #dc3545;
                     }
 
-                    .csp-filter-panel {
+.csp-filter-panel{
                         margin-bottom: 16px;
                         padding: 15px;
                         border: 1px solid #e5e9f2;
@@ -3664,115 +3481,36 @@ const ChangeoverSetupPlan =
                         background: #f9fafc;
                     }
 
-                    .csp-help {
+.csp-help{
                         display: block;
                         margin-top: 5px;
                         color: #8893a6;
                         font-size: 11px;
                     }
 
-                    .csp-json {
+.csp-json{
                         min-height: 220px;
                         font-family: Consolas, monospace;
                         font-size: 12px;
                     }
 
-                    @media (max-width: 768px) {
 
-                        .csp-page {
-                            padding: 12px;
-                        }
 
-                        .csp-search {
-                            width: 100%;
-                        }
-
-                        .csp-toolbar {
-                            align-items: stretch;
-                        }
-
-                        .csp-master-select {
-                            width: 100%;
-                        }
-                    }
-
-                `}</style>
+                
+`}</style>
 
 
                 {/* =================================================
                     HEADER
                 ================================================= */}
 
-                <Card className="csp-card mb-3">
-
-                    <Card.Body>
-
-                        <Row className="align-items-center g-3">
-
-                            <Col lg={7}>
-
-                                <h4 className="csp-title">
-                                    Changeover / Setup Plan
-                                </h4>
-
-                                <div className="csp-subtitle">
-                                    Configure setup templates, setup plans and changeover rules and execute production changeovers.
-                                </div>
-
-                            </Col>
-
-
-                            <Col lg={5}>
-
-                                <div className="d-flex justify-content-lg-end gap-2 flex-wrap">
-
-                                    <Button
-                                        className="csp-btn-outline"
-                                        onClick={
-                                            handleRefresh
-                                        }
-                                    >
-                                        <ArrowClockwise className="me-1" />
-
-                                        Refresh
-                                    </Button>
-
-
-                                    <Button
-                                        className="csp-btn-outline"
-                                        onClick={
-                                            () =>
-                                                setActiveView(
-                                                    VIEW_RUNTIME
-                                                )
-                                        }
-                                    >
-                                        <BarChartLine className="me-1" />
-
-                                        Runtime
-                                    </Button>
-
-
-                                    <Button
-                                        className="csp-btn-primary"
-                                        onClick={
-                                            openExecutionCreate
-                                        }
-                                    >
-                                        <PlayFill className="me-1" />
-
-                                        Start Setup
-                                    </Button>
-
-                                </div>
-
-                            </Col>
-
-                        </Row>
-
-                    </Card.Body>
-
-                </Card>
+                <PageHead crumb="PLANNING" title="Changeover / Setup Plan" subtitle="Manage setup templates, changeover rules and setup executions">
+                <div className="kit-head__actions">
+                    <Button className="ox-kit-add" onClick={openExecutionCreate}>
+                        <PlayIcon size={15} /> Start Setup
+                    </Button>
+                </div>
+            </PageHead>
 
 
                 {/* =================================================
@@ -3816,179 +3554,21 @@ const ChangeoverSetupPlan =
                 {/* =================================================
                     SUMMARY
                 ================================================= */}
-
-                <Row className="g-3 mb-3">
-
-                    <Col md={3}>
-
-                        <div className="csp-stat">
-
-                            <div className="d-flex gap-3 align-items-center">
-
-                                <div className="csp-stat-icon">
-                                    <ClipboardCheck />
-                                </div>
-
-                                <div>
-
-                                    <div className="csp-stat-value">
-                                        {setupTemplates.length}
-                                    </div>
-
-                                    <div className="csp-stat-label">
-                                        Setup Templates
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="csp-stat">
-
-                            <div className="d-flex gap-3 align-items-center">
-
-                                <div className="csp-stat-icon">
-                                    <Gear />
-                                </div>
-
-                                <div>
-
-                                    <div className="csp-stat-value">
-                                        {setupPlanConfigs.length}
-                                    </div>
-
-                                    <div className="csp-stat-label">
-                                        Setup Configurations
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="csp-stat">
-
-                            <div className="d-flex gap-3 align-items-center">
-
-                                <div className="csp-stat-icon">
-                                    <ListTask />
-                                </div>
-
-                                <div>
-
-                                    <div className="csp-stat-value">
-                                        {changeoverRules.length}
-                                    </div>
-
-                                    <div className="csp-stat-label">
-                                        Changeover Rules
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col md={3}>
-
-                        <div className="csp-stat">
-
-                            <div className="d-flex gap-3 align-items-center">
-
-                                <div className="csp-stat-icon">
-                                    <PlayFill />
-                                </div>
-
-                                <div>
-
-                                    <div className="csp-stat-value">
-                                        {setupExecutions.length}
-                                    </div>
-
-                                    <div className="csp-stat-label">
-                                        Setup Executions
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-
-                {/* =================================================
+      {/* =================================================
                     MAIN CARD
                 ================================================= */}
 
-                <Card className="csp-card">
+                <Card className="ox-plan-shell">
 
                     <Card.Body>
 
-                        <div className="csp-tabs mb-3">
-
-                            <button
-                                type="button"
-                                className={
-                                    `csp-tab ${
-                                        activeView ===
-                                        VIEW_MASTER
-                                            ? "active"
-                                            : ""
-                                    }`
-                                }
-                                onClick={
-                                    () =>
-                                        setActiveView(
-                                            VIEW_MASTER
-                                        )
-                                }
-                            >
-                                Master Configuration
-                            </button>
-
-
-                            <button
-                                type="button"
-                                className={
-                                    `csp-tab ${
-                                        activeView ===
-                                        VIEW_RUNTIME
-                                            ? "active"
-                                            : ""
-                                    }`
-                                }
-                                onClick={
-                                    () =>
-                                        setActiveView(
-                                            VIEW_RUNTIME
-                                        )
-                                }
-                            >
-                                Changeover Runtime
-                            </button>
-
-                        </div>
+                        <div className="ox-plan-views">
+            <Segmented
+              options={[{ value: VIEW_MASTER, label: "Master Configuration" }, { value: VIEW_RUNTIME, label: "Changeover Runtime" }]}
+              value={activeView}
+              onChange={setActiveView}
+            />
+          </div>
 
 
                         {/* =========================================
@@ -4001,102 +3581,24 @@ const ChangeoverSetupPlan =
                             (
                                 <>
 
-                                    <div className="csp-toolbar mb-3">
-
-                                        <div className="d-flex gap-2 flex-wrap">
-
-                                            <Form.Select
-                                                className="csp-master-select"
-                                                value={
-                                                    selectedMaster
-                                                }
-                                                onChange={
-                                                    event => {
-
-                                                        setSelectedMaster(
-                                                            event.target.value
-                                                        );
-
-                                                        setSearchText("");
-                                                    }
-                                                }
-                                            >
-
-                                                <option value={MASTER_TEMPLATE}>
-                                                    Setup Template
-                                                </option>
-
-                                                <option value={MASTER_CONFIG}>
-                                                    Setup Plan Config
-                                                </option>
-
-                                                <option value={MASTER_RULE}>
-                                                    Changeover Rule
-                                                </option>
-
-                                            </Form.Select>
+                                    <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters">
+                  <Segmented
+                    size="sm"
+                    options={[{ value: MASTER_TEMPLATE, label: "Setup Template" }, { value: MASTER_CONFIG, label: "Setup Plan Config" }, { value: MASTER_RULE, label: "Changeover Rule" }]}
+                    value={selectedMaster}
+                    onChange={(value) => { setSelectedMaster(value); setSearchText(""); }}
+                  />
+                </div>
+                <div className="ox-kit-toolbar__right">
+                  <SearchBox value={searchText} onChange={setSearchText} placeholder="Search..." />
+                  <Btn aria-label="Refresh" onClick={handleRefresh}><RefreshIcon size={15} /></Btn>
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={selectedMaster === MASTER_TEMPLATE ? openTemplateCreate : selectedMaster === MASTER_CONFIG ? openSetupConfigCreate : openRuleCreate}>{selectedMaster === MASTER_TEMPLATE ? "Add Template" : selectedMaster === MASTER_CONFIG ? "Add Setup Config" : "Add Rule"}</Btn>
+                </div>
+              </div>
 
 
-                                            <div className="csp-search">
-
-                                                <Search />
-
-                                                <Form.Control
-                                                    placeholder="Search..."
-                                                    value={
-                                                        searchText
-                                                    }
-                                                    onChange={
-                                                        event =>
-                                                            setSearchText(
-                                                                event.target.value
-                                                            )
-                                                    }
-                                                />
-
-                                            </div>
-
-                                        </div>
-
-
-                                        <Button
-                                            className="csp-btn-primary"
-                                            onClick={
-                                                selectedMaster ===
-                                                MASTER_TEMPLATE
-
-                                                    ? openTemplateCreate
-
-                                                    : selectedMaster ===
-                                                        MASTER_CONFIG
-
-                                                        ? openSetupConfigCreate
-
-                                                        : openRuleCreate
-                                            }
-                                        >
-                                            <Plus className="me-1" />
-
-                                            {
-                                                selectedMaster ===
-                                                MASTER_TEMPLATE
-
-                                                    ? "Add Template"
-
-                                                    : selectedMaster ===
-                                                        MASTER_CONFIG
-
-                                                        ? "Add Setup Config"
-
-                                                        : "Add Rule"
-                                            }
-
-                                        </Button>
-
-                                    </div>
-
-
-                                    <div className="text-muted small mb-2">
+                                    <div className="ox-plan-meta">
                                         Showing {currentCount} record(s)
                                     </div>
 
@@ -4111,7 +3613,7 @@ const ChangeoverSetupPlan =
                                                 </div>
                                             )
                                             : (
-                                                <div className="csp-table-wrap">
+                                                <div className="ox-plan-frame">
 
 
                                                     {/* =========================
@@ -4122,7 +3624,7 @@ const ChangeoverSetupPlan =
                                                         selectedMaster ===
                                                         MASTER_TEMPLATE &&
                                                         (
-                                                            <Table className="csp-table" hover>
+                                                            <Table className="ox-plan-grid" hover>
 
                                                                 <thead>
 
@@ -4199,7 +3701,7 @@ const ChangeoverSetupPlan =
                                                                                         <td>
 
                                                                                             <Button
-                                                                                                className="csp-edit"
+                                                                                                variant="outline-primary" size="sm"
                                                                                                 onClick={
                                                                                                     () =>
                                                                                                         openTemplateEdit(
@@ -4234,7 +3736,7 @@ const ChangeoverSetupPlan =
                                                         selectedMaster ===
                                                         MASTER_CONFIG &&
                                                         (
-                                                            <Table className="csp-table" hover>
+                                                            <Table className="ox-plan-grid" hover>
 
                                                                 <thead>
 
@@ -4408,7 +3910,7 @@ const ChangeoverSetupPlan =
                                                                                             <td>
 
                                                                                                 <Button
-                                                                                                    className="csp-edit"
+                                                                                                    variant="outline-primary" size="sm"
                                                                                                     onClick={
                                                                                                         () =>
                                                                                                             openSetupConfigEdit(
@@ -4444,7 +3946,7 @@ const ChangeoverSetupPlan =
                                                         selectedMaster ===
                                                         MASTER_RULE &&
                                                         (
-                                                            <Table className="csp-table" hover>
+                                                            <Table className="ox-plan-grid" hover>
 
                                                                 <thead>
 
@@ -4591,7 +4093,7 @@ const ChangeoverSetupPlan =
                                                                                             <td>
 
                                                                                                 <Button
-                                                                                                    className="csp-edit"
+                                                                                                    variant="outline-primary" size="sm"
                                                                                                     onClick={
                                                                                                         () =>
                                                                                                             openRuleEdit(
@@ -4872,7 +4374,6 @@ const ChangeoverSetupPlan =
                                             >
 
                                                 <Button
-                                                    className="csp-btn-primary"
                                                     onClick={
                                                         applyRuntimeFilters
                                                     }
@@ -4912,7 +4413,7 @@ const ChangeoverSetupPlan =
 
 
                                                 <Button
-                                                    className="csp-btn-outline"
+                                                    variant="outline-primary"
                                                     disabled={
                                                         reportMutation.isPending
                                                     }
@@ -4940,7 +4441,7 @@ const ChangeoverSetupPlan =
 
                                     <div className="csp-table-wrap mb-4">
 
-                                        <PlanningBoard records={setupExecutions} title="Changeover execution board"/>{reportMutation.data && <ReportLens records={getChangeoverSetupPlanReportCollections(reportMutation.data).setupExecutions} title="Changeover report explorer"/>}<Table className="csp-table" hover>
+                                        <Table className="ox-plan-grid" hover>
 
                                             <thead>
 
@@ -5212,7 +4713,7 @@ const ChangeoverSetupPlan =
 
                                                                                     <Button
                                                                                         size="sm"
-                                                                                        className="csp-edit"
+                                                                                        variant="outline-primary" size="sm"
                                                                                         onClick={
                                                                                             () =>
                                                                                                 openEventForm(
@@ -5245,9 +4746,9 @@ const ChangeoverSetupPlan =
                                     </h6>
 
 
-                                    <div className="csp-table-wrap">
+                                    <div className="ox-plan-frame">
 
-                                        <EventJourney records={changeoverEvents} title="Changeover activity journey"/><Table className="csp-table" hover>
+                                        <Table className="ox-plan-grid" hover>
 
                                             <thead>
 
@@ -5394,7 +4895,7 @@ const ChangeoverSetupPlan =
                     }
                     size="lg"
                     centered
-                    className="csp-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -5669,7 +5170,6 @@ const ChangeoverSetupPlan =
 
                             <Button
                                 type="submit"
-                                className="csp-btn-primary"
                                 disabled={
                                     templateMutation.isPending
                                 }
@@ -5704,7 +5204,7 @@ const ChangeoverSetupPlan =
                     }
                     size="xl"
                     centered
-                    className="csp-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -6306,7 +5806,6 @@ const ChangeoverSetupPlan =
 
                             <Button
                                 type="submit"
-                                className="csp-btn-primary"
                                 disabled={
                                     setupConfigMutation.isPending
                                 }
@@ -6341,7 +5840,7 @@ const ChangeoverSetupPlan =
                     }
                     size="xl"
                     centered
-                    className="csp-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -6951,7 +6450,6 @@ const ChangeoverSetupPlan =
 
                             <Button
                                 type="submit"
-                                className="csp-btn-primary"
                                 disabled={
                                     ruleMutation.isPending
                                 }
@@ -6986,7 +6484,7 @@ const ChangeoverSetupPlan =
                     }
                     size="xl"
                     centered
-                    className="csp-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -7736,7 +7234,6 @@ const ChangeoverSetupPlan =
 
                             <Button
                                 type="submit"
-                                className="csp-btn-primary"
                                 disabled={
                                     executionMutation.isPending
                                 }
@@ -7771,7 +7268,7 @@ const ChangeoverSetupPlan =
                     }
                     size="lg"
                     centered
-                    className="csp-modal"
+                    className="master-data-drawer ox-master-scope"
                 >
 
                     <Form
@@ -7983,7 +7480,6 @@ const ChangeoverSetupPlan =
 
                             <Button
                                 type="submit"
-                                className="csp-btn-primary"
                                 disabled={
                                     eventMutation.isPending
                                 }

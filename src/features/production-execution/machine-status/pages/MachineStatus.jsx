@@ -1,6 +1,9 @@
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import EventJourney from '../../../../shared/operations/EventJourney.jsx';
-import FloorMap from '../../../../shared/operations/FloorMap.jsx';
+import RuntimeInsights from "../../../../shared/components/RuntimeInsights.jsx";
+import ConfigFlow from "../../../../shared/components/ConfigFlow.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { PageHead, Btn, SearchBox, Segmented } from "../../../../shared/ui/Kit.jsx";
+import { Settings2 as ConfigIcon, Play as PlayIcon, Plus as PlusIcon, BellRing as AlarmIcon } from 'lucide-react';
+
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 // src/pages/MachineStatus/MachineStatus.jsx
@@ -60,7 +63,6 @@ import machineStatusService, {
     getCurrentMachineStatus,
     getMachineAlarms,
     getMachineStatusMaster,
-    getMachineStatusReport,
     getMachineStatusRuntime,
     getStatusMappingRules,
     raiseMachineAlarm,
@@ -80,7 +82,6 @@ const VIEW_RULES = "RULES";
 const VIEW_CURRENT = "CURRENT";
 const VIEW_RUNTIME = "RUNTIME";
 const VIEW_ALARMS = "ALARMS";
-const VIEW_REPORT = "REPORT";
 
 
 // ============================================================
@@ -917,8 +918,10 @@ const MachineStatus = () => {
         setActiveView
     ] =
         useState(
-            VIEW_CONFIG
+            VIEW_CURRENT
         );
+    const [configOpen, setConfigOpen] = useState(false);
+    const [configView, setConfigView] = useState(VIEW_CONFIG);
 
 
     const [
@@ -1491,47 +1494,6 @@ const MachineStatus = () => {
             .getAlarmRows(
                 alarmsQuery.data
             );
-
-
-    // ========================================================
-    // REPORT
-    // ========================================================
-
-    const reportQuery =
-        useQuery({
-
-            queryKey: [
-                "machine-status",
-                "report",
-                appliedFilters
-            ],
-
-            queryFn:
-                () =>
-                    getMachineStatusReport(
-                        appliedFilters
-                    ),
-
-            enabled:
-                activeView ===
-                VIEW_REPORT
-        });
-
-
-    const reportRows =
-        machineStatusService
-            .getMachineStatusEventRows(
-                reportQuery
-                    .data
-                    ?.data
-            );
-
-
-    const reportMeta =
-        reportQuery
-            .data
-            ?.meta ||
-        {};
 
 
     // ========================================================
@@ -3284,11 +3246,6 @@ const MachineStatus = () => {
                     activeView ===
                     VIEW_ALARMS
                         ? alarmsQuery.refetch()
-                        : Promise.resolve(),
-
-                    activeView ===
-                    VIEW_REPORT
-                        ? reportQuery.refetch()
                         : Promise.resolve()
                 ]);
 
@@ -3318,169 +3275,23 @@ const MachineStatus = () => {
 
         <>
 
-<div className="ms-page">
+<div className="ms-page container-fluid ox-master-scope">
 
             <style>{`
-
-                .ms-page {
-                    min-height: 100vh;
-                    padding: 22px;
-                    background: #f4f6fb;
-                }
-
-                .ms-card {
-                    background: #ffffff;
-                    border: 1px solid #e5e9f2;
-                    border-radius: 12px;
-                    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
-                }
-
-                .ms-title {
-                    margin: 0;
-                    font-size: 22px;
-                    font-weight: 700;
-                    color: #1f2d3d;
-                }
-
-                .ms-subtitle {
-                    margin-top: 4px;
-                    color: #748094;
-                    font-size: 13px;
-                }
-
-                .ms-btn-primary {
-                    background: #314965 !important;
-                    border-color: #314965 !important;
-                    color: white !important;
-                    font-weight: 600;
-                }
-
-                .ms-btn-primary:hover {
-                    background: #25364e !important;
-                    border-color: #25364e !important;
-                }
-
-                .ms-btn-outline {
-                    background: white !important;
-                    border: 1px solid #314965 !important;
-                    color: #314965 !important;
-                    font-weight: 600;
-                }
-
-                .ms-tabs {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 8px;
-                }
-
-                .ms-tab {
-                    border: 1px solid #d9dce5;
-                    background: white;
-                    color: #566176;
-                    font-weight: 600;
-                    padding: 8px 15px;
-                    border-radius: 7px;
-                }
-
-                .ms-tab.active {
-                    background: #f1f4f8;
-                    border-color: #314965;
-                    color: #314965;
-                }
-
-                .ms-stat {
-                    height: 100%;
-                    padding: 14px;
-                    border: 1px solid #e5e9f2;
-                    border-radius: 10px;
-                    background: white;
-                }
-
-                .ms-stat-icon {
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 9px;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    background: #f1f4f8;
-                    color: #314965;
-                    font-size: 18px;
-                }
-
-                .ms-stat-value {
-                    font-size: 20px;
-                    font-weight: 700;
-                    color: #263449;
-                }
-
-                .ms-stat-label {
-                    color: #758195;
-                    font-size: 12px;
-                }
-
-                .ms-table-wrap {
-                    overflow: auto;
-                    border: 1px solid #e4e7ee;
-                    border-radius: 9px;
-                }
-
-                .ms-table {
-                    margin: 0;
-                    white-space: nowrap;
-                }
-
-                .ms-table thead th {
-                    background: #1c2d45;
-                    color: white;
-                    border-color: #1c2d45;
-                    padding: 12px;
-                    font-size: 12px;
-                }
-
-                .ms-table tbody td {
-                    vertical-align: middle;
-                    padding: 11px 12px;
-                    color: #364152;
-                    font-size: 13px;
-                }
-
-                .ms-empty {
+.ms-empty{
                     padding: 30px !important;
                     color: #8a94a6 !important;
                     text-align: center;
                 }
 
-                .ms-search {
-                    position: relative;
-                    width: 350px;
-                    max-width: 100%;
-                }
-
-                .ms-search svg {
-                    position: absolute;
-                    left: 11px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    color: #8792a5;
-                }
-
-                .ms-search input {
-                    padding-left: 35px;
-                }
-
-                .ms-label {
+.ms-label{
                     color: #354154;
                     font-size: 12px;
                     font-weight: 700;
                     margin-bottom: 5px;
                 }
 
-                .ms-required {
-                    color: #dc3545;
-                }
-
-                .ms-filter {
+.ms-filter{
                     padding: 15px;
                     background: #f9fafc;
                     border: 1px solid #e5e9f2;
@@ -3488,119 +3299,25 @@ const MachineStatus = () => {
                     margin-bottom: 15px;
                 }
 
-                .ms-context {
-                    padding: 13px;
-                    border: 1px solid #f1cebc;
-                    border-radius: 9px;
-                    background: #f6f8fa;
-                }
 
-                .ms-modal .modal-content {
-                    border: none;
-                    border-radius: 12px;
-                    overflow: hidden;
-                }
 
-                .ms-modal .modal-header {
-                    background: #1c2d45;
-                    color: white;
-                    border: none;
-                }
-
-                .ms-modal .btn-close {
-                    filter: invert(1);
-                }
-
-                @media (max-width: 768px) {
-
-                    .ms-page {
-                        padding: 12px;
-                    }
-
-                    .ms-search {
-                        width: 100%;
-                    }
-                }
-
-            `}</style>
+            
+`}</style>
 
 
             {/* =================================================
                 HEADER
             ================================================== */}
 
-            <Card className="ms-card mb-3">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col lg={7}>
-
-                            <h4 className="ms-title">
-                                Machine Status
-                            </h4>
-
-                            <div className="ms-subtitle">
-
-                                Configure machine state signals,
-                                normalize PLC values into canonical
-                                states, track runtime transitions
-                                and manage alarms.
-
-                            </div>
-
-                        </Col>
-
-
-                        <Col lg={5}>
-
-                            <div className="d-flex justify-content-lg-end gap-2 flex-wrap">
-
-                                <Button
-                                    className="ms-btn-outline"
-                                    onClick={
-                                        handleRefresh
-                                    }
-                                >
-                                    <ArrowClockwise className="me-1" />
-
-                                    Refresh
-                                </Button>
-
-
-                                <Button
-                                    className="ms-btn-outline"
-                                    onClick={
-                                        openRaiseAlarm
-                                    }
-                                >
-                                    <Alarm className="me-1" />
-
-                                    Raise Alarm
-                                </Button>
-
-
-                                <Button
-                                    className="ms-btn-primary"
-                                    onClick={
-                                        openExecute
-                                    }
-                                >
-                                    <PlayFill className="me-1" />
-
-                                    Record Status
-                                </Button>
-
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <PageHead crumb="PRODUCTION EXECUTION" title="Machine Status" subtitle="Normalize PLC signals into machine states, track transitions and manage alarms">
+                <div className="kit-head__actions">
+                    <Btn onClick={() => setConfigOpen(true)} icon={<ConfigIcon size={15} />}>Configuration</Btn>
+                    <Btn onClick={openRaiseAlarm} icon={<AlarmIcon size={15} />}>Raise Alarm</Btn>
+                    <Button className="ox-kit-add" onClick={openExecute}>
+                        <PlayIcon size={15} /> Record Status
+                    </Button>
+                </div>
+            </PageHead>
 
 
             {/* =================================================
@@ -3642,265 +3359,55 @@ const MachineStatus = () => {
             {/* =================================================
                 SUMMARY
             ================================================== */}
-
-            <Row className="g-3 mb-3">
-
-                <Col md={3}>
-
-                    <div className="ms-stat">
-
-                        <div className="d-flex align-items-center gap-3">
-
-                            <div className="ms-stat-icon">
-                                <GearFill />
-                            </div>
-
-                            <div>
-
-                                <div className="ms-stat-value">
-                                    {
-                                        activeConfigCount
-                                    }
-                                </div>
-
-                                <div className="ms-stat-label">
-                                    Active Configurations
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ms-stat">
-
-                        <div className="d-flex align-items-center gap-3">
-
-                            <div className="ms-stat-icon">
-                                <CheckCircleFill />
-                            </div>
-
-                            <div>
-
-                                <div className="ms-stat-value">
-                                    {
-                                        runningMachines
-                                    }
-                                </div>
-
-                                <div className="ms-stat-label">
-                                    Running Machines
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ms-stat">
-
-                        <div className="d-flex align-items-center gap-3">
-
-                            <div className="ms-stat-icon">
-                                <StopCircleFill />
-                            </div>
-
-                            <div>
-
-                                <div className="ms-stat-value">
-                                    {
-                                        unavailableMachines
-                                    }
-                                </div>
-
-                                <div className="ms-stat-label">
-                                    Unavailable Machines
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-
-                <Col md={3}>
-
-                    <div className="ms-stat">
-
-                        <div className="d-flex align-items-center gap-3">
-
-                            <div className="ms-stat-icon">
-                                <ExclamationTriangleFill />
-                            </div>
-
-                            <div>
-
-                                <div className="ms-stat-value">
-                                    {
-                                        activeAlarms
-                                    }
-                                </div>
-
-                                <div className="ms-stat-label">
-                                    Active Alarms
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </Col>
-
-            </Row>
-
-
-            {/* =================================================
+      {/* =================================================
                 MAIN
             ================================================== */}
 
-            <Card className="ms-card">
+            <Card className="ox-plan-shell">
 
                 <Card.Body>
 
-                    <div className="ms-tabs mb-3">
-
-                        {
-                            [
-                                [
-                                    VIEW_CONFIG,
-                                    "Configuration"
-                                ],
-
-                                [
-                                    VIEW_RULES,
-                                    "Mapping Rules"
-                                ],
-
-                                [
-                                    VIEW_CURRENT,
-                                    "Current Status"
-                                ],
-
-                                [
-                                    VIEW_RUNTIME,
-                                    "Runtime History"
-                                ],
-
-                                [
-                                    VIEW_ALARMS,
-                                    "Alarms"
-                                ],
-
-                                [
-                                    VIEW_REPORT,
-                                    "Report"
-                                ]
-
-                            ].map(
-                                ([
-                                    value,
-                                    label
-                                ]) => (
-
-                                    <button
-                                        key={
-                                            value
-                                        }
-
-                                        type="button"
-
-                                        className={
-                                            `ms-tab ${
-                                                activeView ===
-                                                value
-                                                    ? "active"
-                                                    : ""
-                                            }`
-                                        }
-
-                                        onClick={() =>
-                                            setActiveView(
-                                                value
-                                            )
-                                        }
-                                    >
-                                        {label}
-                                    </button>
-                                )
-                            )
-                        }
-
-                    </div>
+                    <div className="ox-plan-views">
+          <Segmented
+            options={[{ value: VIEW_CURRENT, label: "Current Status" }, { value: VIEW_RUNTIME, label: "Runtime History" }, { value: VIEW_ALARMS, label: "Alarms" }]}
+            value={activeView}
+            onChange={setActiveView}
+          />
+        </div>
 
 
                     {/* =================================================
                         CONFIG
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_CONFIG && (
+                    <Modal show={configOpen} onHide={() => setConfigOpen(false)} size="xl" centered className="master-data-drawer ox-master-scope ox-plan-wide">
+          <Modal.Header closeButton><Modal.Title>Configuration</Modal.Title></Modal.Header>
+          <Modal.Body>
+            <ConfigFlow steps={[
+              { key: VIEW_CONFIG, title: "Status configuration", hint: "Which signals define machine state", count: configRows.length, type: "config" },
+              { key: VIEW_RULES, title: "Mapping rules", hint: "Turn raw PLC values into canonical states", type: "config" },
+              { key: "record", title: "Record status / alarm", hint: "Manual entry or raise an alarm", type: "action" },
+              { key: "monitor", title: "Monitor", hint: "Current status, history and alarms", type: "view" }
+            ]} active={configView} onSelect={(key) => { if (key === VIEW_CONFIG || key === VIEW_RULES) setConfigView(key); else { setConfigOpen(false); if (key === "record") openExecute(); } }} />
+            {
+                        (configOpen && configView === VIEW_CONFIG) && (
 
                             <>
 
-                                <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-
-                                    <div className="ms-search">
-
-                                        <Search />
-
-                                        <Form.Control
-                                            placeholder="Search machine, signal, status..."
-                                            value={
-                                                searchText
-                                            }
-                                            onChange={
-                                                event =>
-                                                    setSearchText(
-                                                        event.target.value
-                                                    )
-                                            }
-                                        />
-
-                                    </div>
+                                <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters" />
+                <div className="ox-kit-toolbar__right">
+                  <SearchBox value={searchText} onChange={setSearchText} placeholder="Search machine, signal, status..." />
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={openCreateConfig}>Add Configuration</Btn>
+                </div>
+              </div>
 
 
-                                    <Button
-                                        className="ms-btn-primary"
-                                        onClick={
-                                            openCreateConfig
-                                        }
-                                    >
-                                        <Plus className="me-1" />
-
-                                        Add Configuration
-                                    </Button>
-
-                                </div>
-
-
-                                <div className="ms-table-wrap">
+                                <div className="ox-plan-frame">
 
                                     <Table
                                         hover
-                                        className="ms-table"
+                                        className="ox-plan-grid"
                                     >
 
                                         <thead>
@@ -4029,7 +3536,7 @@ const MachineStatus = () => {
 
                                                                                 <Button
                                                                                     size="sm"
-                                                                                    className="ms-btn-outline"
+                                                                                    variant="outline-primary"
                                                                                     onClick={() =>
                                                                                         openEditConfig(
                                                                                             row
@@ -4087,32 +3594,23 @@ const MachineStatus = () => {
                     ================================================== */}
 
                     {
-                        activeView ===
-                        VIEW_RULES && (
+                        (configOpen && configView === VIEW_RULES) && (
 
                             <>
 
-                                <div className="d-flex justify-content-end mb-3">
-
-                                    <Button
-                                        className="ms-btn-primary"
-                                        onClick={
-                                            openCreateRule
-                                        }
-                                    >
-                                        <Plus className="me-1" />
-
-                                        Add Mapping Rule
-                                    </Button>
-
-                                </div>
+                                <div className="ox-kit-toolbar">
+                <div className="ox-kit-toolbar__filters" />
+                <div className="ox-kit-toolbar__right">
+                  <Btn variant="solid" icon={<PlusIcon size={15} />} onClick={openCreateRule}>Add Mapping Rule</Btn>
+                </div>
+              </div>
 
 
-                                <div className="ms-table-wrap">
+                                <div className="ox-plan-frame">
 
                                     <Table
                                         hover
-                                        className="ms-table"
+                                        className="ox-plan-grid"
                                     >
 
                                         <thead>
@@ -4299,7 +3797,7 @@ const MachineStatus = () => {
 
                                                                                 <Button
                                                                                     size="sm"
-                                                                                    className="ms-btn-outline"
+                                                                                    variant="outline-primary"
                                                                                     onClick={() =>
                                                                                         openEditRule(
                                                                                             row
@@ -4348,19 +3846,32 @@ const MachineStatus = () => {
                             </>
                         )
                     }
+          </Modal.Body>
+        </Modal>
 
 
                     {/* =================================================
                         CURRENT
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_CURRENT && (
-
-                            <>
-
-                                <MachineStatusFilter
+                    {activeView === VIEW_CURRENT && (
+          <RuntimeInsights
+            rows={currentRows}
+            loading={currentQuery.isFetching}
+            refreshing={currentQuery.isFetching}
+            title="Machines"
+            countLabel="Machines"
+            charts={["dim", "status"]}
+            dims={[
+              { key: "machine", label: "Machine", get: (r) => { const m = machineMap.get(String(r.machine_id)); return m ? machineLabel(m) : r.machine_id; } },
+              { key: "mode", label: "Mode", get: (r) => r.mode },
+              { key: "avail", label: "Availability", get: (r) => (r.is_available === true || r.is_available === "true" ? "Available" : r.is_available === false || r.is_available === "false" ? "Unavailable" : null) },
+              { key: "shift", label: "Shift", get: (r) => (r.shift_id == null ? null : `Shift ${r.shift_id}`) }
+            ]}
+            statusOf={(r) => r.status_code}
+            statusLabel="Status"
+            onRefresh={handleRefresh}
+            filtersNode={<MachineStatusFilter
                                     filters={
                                         filters
                                     }
@@ -4397,39 +3908,36 @@ const MachineStatus = () => {
                                             filterInitialState
                                         );
                                     }}
-                                />
-
-
-                                <FloorMap records={currentRows} machineMap={machineMap}/><CurrentStatusTable
-                                    rows={
-                                        currentRows
-                                    }
-
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    loading={
-                                        currentQuery.isFetching
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
+                                />}
+          >
+            {(rows) => <CurrentStatusTable rows={rows} machineMap={machineMap} loading={false} />}
+          </RuntimeInsights>
+        )}
 
 
                     {/* =================================================
                         RUNTIME
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_RUNTIME && (
-
-                            <>
-
-                                <MachineStatusFilter
+                    {activeView === VIEW_RUNTIME && (
+          <RuntimeInsights
+            rows={runtimeRows}
+            loading={runtimeQuery.isFetching}
+            refreshing={runtimeQuery.isFetching}
+            title="Status transitions"
+            timeOf={(r) => r.event_ts}
+            dims={[
+              { key: "machine", label: "Machine", get: (r) => { const m = machineMap.get(String(r.machine_id)); return m ? machineLabel(m) : r.machine_id; } },
+              { key: "mode", label: "Mode", get: (r) => r.mode },
+              { key: "shift", label: "Shift", get: (r) => (r.shift_id == null ? null : `Shift ${r.shift_id}`) },
+              { key: "source", label: "Source", get: (r) => r.source_system }
+            ]}
+            statusOf={(r) => r.status_code}
+            statusLabel="Status"
+            metric={{ label: "Duration", get: (r) => r.duration_sec, format: (v) => (v >= 3600 ? `${(v / 3600).toFixed(1)} h` : v >= 60 ? `${(v / 60).toFixed(1)} min` : `${Math.round(v)} s`), agg: "sum" }}
+            onRefresh={handleRefresh}
+            onExport={handleExport}
+            filtersNode={<MachineStatusFilter
                                     filters={
                                         filters
                                     }
@@ -4466,43 +3974,35 @@ const MachineStatus = () => {
                                             filterInitialState
                                         );
                                     }}
-                                />
-
-
-                                <EventJourney records={runtimeRows} title="Machine state transitions"/><RuntimeTable
-                                    rows={
-                                        runtimeRows
-                                    }
-
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    signalMap={
-                                        signalMap
-                                    }
-
-                                    loading={
-                                        runtimeQuery.isFetching
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
+                                />}
+          >
+            {(rows) => <RuntimeTable rows={rows} machineMap={machineMap} signalMap={signalMap} loading={false} />}
+          </RuntimeInsights>
+        )}
 
 
                     {/* =================================================
                         ALARMS
                     ================================================== */}
 
-                    {
-                        activeView ===
-                        VIEW_ALARMS && (
-
-                            <>
-
-                                <MachineStatusFilter
+                    {activeView === VIEW_ALARMS && (
+          <RuntimeInsights
+            rows={alarmRows}
+            loading={alarmsQuery.isFetching}
+            refreshing={alarmsQuery.isFetching}
+            title="Alarms"
+            countLabel="Alarms"
+            timeOf={(r) => r.start_ts}
+            dims={[
+              { key: "machine", label: "Machine", get: (r) => { const m = machineMap.get(String(r.machine_id)); return m ? machineLabel(m) : r.machine_id; } },
+              { key: "code", label: "Alarm", get: (r) => r.alarm_code },
+              { key: "severity", label: "Severity", get: (r) => r.severity }
+            ]}
+            statusOf={(r) => (r.end_ts ? "Cleared" : "Active")}
+            statusLabel="State"
+            metric={{ label: "Duration", get: (r) => (r.end_ts && r.start_ts ? (new Date(r.end_ts) - new Date(r.start_ts)) / 1000 : null), format: (v) => (v >= 3600 ? `${(v / 3600).toFixed(1)} h` : v >= 60 ? `${(v / 60).toFixed(1)} min` : `${Math.round(v)} s`), agg: "avg" }}
+            onRefresh={handleRefresh}
+            filtersNode={<MachineStatusFilter
                                     filters={
                                         filters
                                     }
@@ -4539,218 +4039,16 @@ const MachineStatus = () => {
                                             filterInitialState
                                         );
                                     }}
-                                />
+                                />}
+          >
+            {(rows) => <AlarmTable rows={rows} machineMap={machineMap} signalMap={signalMap} loading={false} onClearAlarm={handleClearAlarm} />}
+          </RuntimeInsights>
+        )}
 
 
-                                <AlarmTable
-                                    rows={
-                                        alarmRows
-                                    }
+                    
 
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    signalMap={
-                                        signalMap
-                                    }
-
-                                    loading={
-                                        alarmsQuery.isFetching
-                                    }
-
-                                    onClearAlarm={
-                                        handleClearAlarm
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
-
-
-                    {/* =================================================
-                        REPORT
-                    ================================================== */}
-
-                    {
-                        activeView ===
-                        VIEW_REPORT && (
-
-                            <>
-
-                                <MachineStatusFilter
-                                    filters={
-                                        filters
-                                    }
-
-                                    setFilters={
-                                        setFilters
-                                    }
-
-                                    companies={
-                                        companies
-                                    }
-
-                                    machines={
-                                        machines
-                                    }
-
-                                    shifts={
-                                        shifts
-                                    }
-
-                                    onApply={() =>
-                                        setAppliedFilters({
-                                            ...filters
-                                        })
-                                    }
-
-                                    onClear={() => {
-
-                                        setFilters(
-                                            filterInitialState
-                                        );
-
-                                        setAppliedFilters(
-                                            filterInitialState
-                                        );
-                                    }}
-                                />
-
-
-                                <Row className="g-3 mb-3">
-
-                                    <Col md={3}>
-
-                                        <div className="ms-stat">
-
-                                            <div className="ms-stat-label">
-                                                Total Events
-                                            </div>
-
-                                            <div className="ms-stat-value">
-                                                {
-                                                    Number(
-                                                        reportMeta.total_events ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ms-stat">
-
-                                            <div className="ms-stat-label">
-                                                Available Events
-                                            </div>
-
-                                            <div className="ms-stat-value text-success">
-                                                {
-                                                    Number(
-                                                        reportMeta
-                                                            ?.availability_counts
-                                                            ?.available ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ms-stat">
-
-                                            <div className="ms-stat-label">
-                                                Unavailable Events
-                                            </div>
-
-                                            <div className="ms-stat-value text-danger">
-                                                {
-                                                    Number(
-                                                        reportMeta
-                                                            ?.availability_counts
-                                                            ?.unavailable ||
-                                                        0
-                                                    )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-
-                                    <Col md={3}>
-
-                                        <div className="ms-stat">
-
-                                            <div className="ms-stat-label">
-                                                Avg Previous State Duration
-                                            </div>
-
-                                            <div className="ms-stat-value">
-                                                {
-                                                    machineStatusService
-                                                        .formatDurationSeconds(
-                                                            reportMeta.average_previous_status_duration_sec ||
-                                                            0
-                                                        )
-                                                }
-                                            </div>
-
-                                        </div>
-
-                                    </Col>
-
-                                </Row>
-
-
-                                <div className="d-flex justify-content-end mb-3">
-
-                                    <Button
-                                        className="ms-btn-outline"
-                                        onClick={
-                                            handleExport
-                                        }
-                                    >
-                                        Export CSV
-                                    </Button>
-
-                                </div>
-
-
-                                <ReportLens records={reportRows} title="Machine state report explorer"/><RuntimeTable
-                                    rows={
-                                        reportRows
-                                    }
-
-                                    machineMap={
-                                        machineMap
-                                    }
-
-                                    signalMap={
-                                        signalMap
-                                    }
-
-                                    loading={
-                                        reportQuery.isFetching
-                                    }
-                                />
-
-                            </>
-                        )
-                    }
+                    
 
                 </Card.Body>
 
@@ -4778,7 +4076,7 @@ const MachineStatus = () => {
 
                 backdrop="static"
 
-                className="ms-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -5308,8 +4606,6 @@ const MachineStatus = () => {
                         <Button
                             type="submit"
 
-                            className="ms-btn-primary"
-
                             disabled={
                                 configMutation.isPending
                             }
@@ -5349,7 +4645,7 @@ const MachineStatus = () => {
 
                 backdrop="static"
 
-                className="ms-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -5868,8 +5164,6 @@ const MachineStatus = () => {
                         <Button
                             type="submit"
 
-                            className="ms-btn-primary"
-
                             disabled={
                                 ruleMutation.isPending
                             }
@@ -5909,7 +5203,7 @@ const MachineStatus = () => {
 
                 backdrop="static"
 
-                className="ms-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -6590,8 +5884,6 @@ const MachineStatus = () => {
                         <Button
                             type="submit"
 
-                            className="ms-btn-primary"
-
                             disabled={
                                 executeMutation.isPending
                             }
@@ -6631,7 +5923,7 @@ const MachineStatus = () => {
 
                 backdrop="static"
 
-                className="ms-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -7608,7 +6900,6 @@ const MachineStatusFilter = ({
 
 
                 <Button
-                    className="ms-btn-primary"
 
                     onClick={
                         onApply
@@ -7635,11 +6926,11 @@ const CurrentStatusTable = ({
     loading
 }) => (
 
-    <div className="ms-table-wrap">
+    <div className="ox-plan-frame">
 
         <Table
             hover
-            className="ms-table"
+            className="ox-plan-grid"
         >
 
             <thead>
@@ -7803,11 +7094,11 @@ const RuntimeTable = ({
     loading
 }) => (
 
-    <div className="ms-table-wrap">
+    <div className="ox-plan-frame">
 
         <Table
             hover
-            className="ms-table"
+            className="ox-plan-grid"
         >
 
             <thead>
@@ -8011,11 +7302,11 @@ const AlarmTable = ({
     onClearAlarm
 }) => (
 
-    <div className="ms-table-wrap">
+    <div className="ox-plan-frame">
 
         <Table
             hover
-            className="ms-table"
+            className="ox-plan-grid"
         >
 
             <thead>

@@ -1,0 +1,126 @@
+/* OperateX Master Data shared visual system. No changes to API/data logic. */
+.ox-master-root, .master-page, .container-fluid:has(> .ox-master-header), .mm-page {color:#1c314b;}
+.ox-master-header, .ox-master-root .shadow-sm.border-0.mb-4:first-of-type, .ox-master-root .mm-header { background:transparent!important;box-shadow:none!important;border:0!important;margin-bottom:16px!important;}
+.ox-master-header .card-body, .ox-master-root .shadow-sm.border-0.mb-4:first-of-type>.card-body,.ox-master-root .mm-header>.card-body{padding:4px 2px!important;}
+.ox-master-root h3, .master-page h3 {color:#1b304a;font-weight:750;letter-spacing:-.45px;}
+.ox-master-root .btn-primary, .master-page .primary-btn, .ox-master-root .primary-btn{background:#f05b20!important;border-color:#f05b20!important;color:#fff!important;border-radius:10px!important;font-weight:700;box-shadow:0 6px 16px #f05b2030;}
+.ox-master-root .btn-primary:hover,.master-page .primary-btn:hover{background:#d94a12!important;border-color:#d94a12!important;}
+.ox-master-root .card:not(.ox-master-header):not(.mm-stat),.ox-master-root .table-responsive, .master-page .table-responsive {border:1px solid #e0e8f1;border-radius:17px;box-shadow:none!important;background:#fff;}
+.ox-master-root table,.master-page table{font-size:13px;vertical-align:middle;}
+.ox-master-root table thead,.master-page table thead{background:#edf3fa;}
+.ox-master-root table thead th,.master-page table thead th{padding:14px 12px!important;font-size:11px;letter-spacing:.75px;text-transform:uppercase;color:#56708e;border-bottom-color:#dfe8f1;}
+.ox-master-root table tbody td,.master-page table tbody td{padding:14px 12px!important;border-bottom-color:#e7edf4;}
+.ox-master-root .form-control,.ox-master-root .form-select,.ox-master-root .btn-outline-secondary{border-radius:11px;border-color:#dbe4ee;min-height:40px;}
+.ox-master-root .form-control:focus,.ox-master-root .form-select:focus{border-color:#f05b20;box-shadow:0 0 0 3px #f05b2017;}
+.ox-config-menu{position:relative;display:inline-block;}
+.ox-config-menu>summary{list-style:none;user-select:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:10px 15px;background:#fff;border:1px solid #dce5f0;border-radius:10px;color:#516781;font-weight:650;font-size:13px;min-height:40px;}
+.ox-config-menu>summary::-webkit-details-marker{display:none;}
+.ox-config-menu[open]>summary{border-color:#f05b20;color:#d94a12;}
+.ox-config-menu-items{position:absolute;right:0;top:calc(100% + 7px);min-width:230px;background:#fff;padding:8px;border-radius:13px;border:1px solid #dae4f0;box-shadow:0 15px 40px #12243b21;z-index:120;display:flex;flex-direction:column;gap:5px;}
+.ox-config-menu-items>.btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;width:100%;background:transparent!important;border:0!important;color:#233d5a!important;box-shadow:none!important;padding:11px 12px!important;border-radius:8px;font-weight:550;}
+.ox-config-menu-items>.btn:hover{background:#f2f5fa!important;}
+.ox-master-drawer.modal{padding:0!important;}
+.ox-master-drawer .modal-dialog{position:fixed!important;right:0!important;top:0!important;bottom:0!important;margin:0!important;width:min(620px,100vw)!important;max-width:none!important;height:100dvh!important;transform:translateX(0)!important;}
+.ox-master-drawer .modal-content{height:100dvh;max-height:100dvh;border:0;border-radius:0;box-shadow:-12px 0 50px #12243b32;display:flex;flex-direction:column;overflow:hidden;}
+.ox-master-drawer .modal-header{padding:20px 25px;border-bottom:1px solid #e3eaf2;background:#fff;flex-shrink:0;}
+.ox-master-drawer .modal-title{color:#1b304a;font-size:19px;font-weight:750;}
+.ox-master-drawer .modal-body{padding:24px 25px;overflow:auto;flex:1;min-height:0;background:#fff;}
+.ox-master-drawer .modal-footer{margin-top:auto;padding:16px 24px;border-top:1px solid #e3eaf2;background:#fff;flex-shrink:0;}
+.ox-master-drawer .modal-footer .btn-primary{background:#f05b20;border-color:#f05b20;border-radius:10px;font-weight:650;}
+.ox-master-drawer .form-label{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#60758e;font-weight:750;margin-bottom:7px;}
+.ox-master-drawer .form-control,.ox-master-drawer .form-select{border:1px solid #dce5ef;border-radius:11px;min-height:42px;background:#fbfaf9;}
+.ox-master-drawer .row{row-gap:12px;}
+.ox-master-drawer .modal-xl{width:min(960px,100vw)!important;}
+@media(max-width:700px){.ox-master-drawer .modal-dialog,.ox-master-drawer .modal-xl{width:100vw!important;}.ox-config-menu-items{right:auto;left:0;}}
+
+/* ========================================================================
+   ENTERPRISE SETUP / SHIFT MASTER PARITY — MASTER DATA
+   Header, full table toolbar, tables, modals, configuration, and forms.
+   Scoped to Master Data; no global bootstrap rules.
+   ======================================================================== */
+.ox-master-root, .model-master-page.ox-master-root {
+  --ox-md-bg:#f6f8fc; --ox-md-card:#fff; --ox-md-ink:#1c314b;
+  --ox-md-muted:#71829a;--ox-md-line:#e0e7f0;--ox-md-soft:#f2f0ed;
+  --ox-md-accent:#e9551d;
+  width:100%;max-width:1600px;margin:0 auto;padding:7px 10px 42px;
+  color:var(--ox-md-ink);font-size:13px;
+}
+.ox-master-root .ox-master-header,.ox-master-root .mm-header,
+.ox-master-root .shadow-sm.ox-master-header {border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;margin-bottom:16px!important}
+.ox-master-root .ox-master-header .card-body {padding:2px 0 4px!important}
+.ox-master-root .ox-master-header h3,.ox-master-root .mm-header h3 {font-size:26px!important;font-weight:800!important;line-height:1.2!important;letter-spacing:-.7px;margin:5px 0 6px!important;color:#1d304a}
+.ox-master-root .ox-master-header small,.ox-master-root .ox-master-header .text-muted {color:var(--ox-md-muted)!important;font-size:12px}
+.ox-master-root .ox-master-header .d-flex.gap-2.flex-wrap {justify-content:flex-end;align-items:center}
+.ox-master-root .ox-master-header .btn-primary,.ox-master-root .ox-master-header .primary-btn,
+.ox-master-root .mm-header .btn:not(.btn-outline-secondary) {background:#e9551d!important;border:1px solid #e9551d!important;border-radius:11px!important;color:#fff!important;font-size:13px!important;font-weight:700!important;min-height:41px;padding:9px 17px;box-shadow:0 8px 20px #e9551d22!important}
+.ox-master-root .ox-master-header .btn-outline-secondary{border:1px solid var(--ox-md-line);background:#fff;color:#62738a;box-shadow:none;}
+.ox-master-root .ox-config-menu>summary {min-height:41px;font-size:13px;padding:9px 14px;border-radius:11px;background:#fff;box-shadow:none}
+.ox-master-root .ox-config-menu-items {max-height:min(65vh,570px);overflow-y:auto;min-width:250px}
+.ox-master-root .ox-config-menu-items .btn{min-height:42px!important}
+.ox-master-tablebar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 19px;background:#fff;border:1px solid var(--ox-md-line);border-radius:18px 18px 0 0;margin-bottom:0}
+.ox-master-status-tabs{display:inline-flex;align-items:center;gap:3px;padding:4px;background:#f1efed;border-radius:12px;max-width:100%;overflow-x:auto}
+.ox-master-status-tabs button{border:0;background:transparent;color:#75859c;min-height:32px;border-radius:9px;padding:6px 15px;font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer}
+.ox-master-status-tabs button.is-selected{background:white;color:#223c5b;box-shadow:0 2px 7px #152a4120}
+.ox-master-table-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ox-master-search{display:flex;align-items:center;gap:9px;border:1px solid var(--ox-md-line);background:#fcfbfa;border-radius:12px;padding:0 12px;min-height:39px;min-width:min(260px,100%);color:#7890aa;margin:0}
+.ox-master-search input{border:0;background:transparent;outline:0;min-width:0;flex:1;font-size:13px;color:#243950;width:100%}
+.ox-master-search input::placeholder{color:#98a6b5}
+.ox-master-icon-action,.ox-master-secondary-action{border:1px solid var(--ox-md-line);min-height:39px;padding:8px 12px;background:#fff;color:#61738d;border-radius:11px;font-weight:600;display:flex;gap:7px;align-items:center;justify-content:center;cursor:pointer}
+.ox-master-icon-action:hover,.ox-master-secondary-action:hover{background:#f6f8fb;border-color:#cbd8e6}
+.ox-master-root .ox-master-tablebar + .table-responsive,
+.ox-master-root .ox-master-tablebar + div > .table-responsive,
+.ox-master-root .ox-master-tablebar + .card {border-radius:0 0 18px 18px!important;border-top:0!important;margin-top:0!important}
+.ox-master-root .table-responsive,.ox-master-root .mm-panel,.ox-master-root .card:not(.ox-master-header):not(.mm-header){border:1px solid var(--ox-md-line)!important;border-radius:17px!important;box-shadow:none!important;background:#fff!important}
+.ox-master-root .table-responsive{overflow-x:auto}
+.ox-master-root .table{margin-bottom:0!important;--bs-table-bg:transparent;--bs-table-accent-bg:transparent}
+.ox-master-root .table thead,.ox-master-root table thead,.ox-master-root .table-dark{--bs-table-bg:#f6f8fc!important;--bs-table-color:#61758e!important;background:#f6f8fc!important}
+.ox-master-root .table thead th,.ox-master-root table thead th{background:#f6f8fc!important;color:#627992!important;border:0!important;border-bottom:1px solid var(--ox-md-line)!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.08em;text-transform:uppercase;padding:13px 15px!important;white-space:nowrap}
+.ox-master-root .table tbody td,.ox-master-root table tbody td{color:#324d6b!important;padding:14px 15px!important;border-bottom:1px solid #e9eef4!important;font-size:12.5px;vertical-align:middle}
+.ox-master-root .table tbody tr:hover,.ox-master-root table tbody tr:hover{background:#f8fafe!important}
+.ox-master-root .badge {font-size:11px;border-radius:99px;padding:5px 10px;font-weight:700}
+.ox-master-root .btn:not(.ox-master-header .btn){border-radius:10px}
+.ox-master-root .btn-sm{min-height:31px}
+.ox-master-root .form-label{font-weight:700;color:#647891;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.ox-master-root .form-control,.ox-master-root .form-select{min-height:41px;border:1px solid var(--ox-md-line)!important;border-radius:11px!important;background:#fcfbfa!important;color:#1d314a!important;box-shadow:none!important}
+.ox-master-root .form-control:focus,.ox-master-root .form-select:focus{border-color:#e9551d!important;box-shadow:0 0 0 3px #e9551d18!important}
+.ox-master-root .nav-pills,.ox-master-root .nav-tabs{border:0!important;display:flex;gap:3px;padding:4px;border-radius:12px;background:#f1efed;width:max-content;max-width:100%}
+.ox-master-root .nav-link{border:0!important;border-radius:9px!important;font-size:12px!important;font-weight:650!important;color:#75849a!important}
+.ox-master-root .nav-link.active{background:#fff!important;color:#233c58!important;box-shadow:0 2px 8px #14294020}
+.ox-master-drawer .modal-dialog {z-index:1}
+.ox-master-drawer .modal-content{background:#fff;border-radius:0!important}
+.ox-master-drawer .modal-header{min-height:81px;padding:17px 24px!important;background:#fff!important}
+.ox-master-drawer .modal-body{padding:22px 24px 34px!important}
+.ox-master-drawer .modal-footer{position:sticky;bottom:0;z-index:2;min-height:70px;padding:12px 24px!important;background:#fff!important;justify-content:flex-end}
+.ox-master-drawer .modal-body .row{row-gap:17px!important}
+.ox-master-drawer .modal-body .form-label{display:block;margin-bottom:8px!important;font-weight:800!important;font-size:10.5px!important;letter-spacing:.08em;text-transform:uppercase;color:#647a96}
+.ox-master-drawer .modal-body .form-control,.ox-master-drawer .modal-body .form-select{min-height:42px;background:#fcfbfa!important;border:1px solid #dce4ee!important;border-radius:11px!important;color:#213a57}
+.ox-master-drawer .modal-body .form-control:focus,.ox-master-drawer .modal-body .form-select:focus{border-color:#ef632f!important;box-shadow:0 0 0 3px #ef632f17!important}
+.ox-master-drawer .modal-body input[type=checkbox],.ox-master-drawer .modal-body .form-check-input{accent-color:#e9551d}
+.ox-master-drawer .modal-footer .btn-primary{background:#e9551d!important;border:1px solid #e9551d!important;padding:10px 18px!important}
+.ox-master-drawer .modal-footer .btn-outline-secondary{border-color:#dfe5ef!important;color:#60738e;background:#fff;padding:10px 18px}
+@media(max-width:900px){.ox-master-tablebar{padding:12px}.ox-master-search{min-width:190px}.ox-master-root{padding:5px 0 32px}.ox-master-status-tabs button{padding:6px 10px}}
+@media(max-width:600px){.ox-master-table-tools{width:100%}.ox-master-search{flex:1}.ox-master-secondary-action span{display:none}.ox-master-drawer .modal-dialog{width:100vw!important}.ox-master-root .ox-master-header .d-flex.gap-2.flex-wrap{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.ox-master-root *,.ox-master-drawer *{animation:none!important;transition:none!important}}
+
+.ox-drawer-subtitle{font-size:12px;margin-top:5px;color:#8290a2}.ox-master-drawer .modal-dialog{width:min(680px,100vw)!important}.ox-master-drawer .modal-body .form-check.form-switch{min-height:42px;display:flex;gap:10px;align-items:center}.ox-master-drawer .form-check-input:checked{background-color:#e9551d;border-color:#e9551d}.ox-master-drawer .modal-body .form-control.is-invalid,.ox-master-drawer .modal-body .form-select.is-invalid{border-color:#dc3545!important}
+
+/* Configuration workspace (full-height like Enterprise Setup) */
+.ox-master-root .ox-config-trigger{display:inline-flex;gap:9px;align-items:center;min-height:41px!important;background:#fff!important;border:1px solid #dfe6ef!important;border-radius:11px!important;color:#677990!important;padding:9px 15px!important;font-size:13px;font-weight:650;box-shadow:none!important}
+.ox-master-root .ox-config-trigger:hover{background:#f8fafd!important;color:#263b55!important}
+.ox-config-drawer .modal-dialog{width:min(510px,100vw)!important}
+.ox-config-option-list{display:flex;flex-direction:column;gap:11px}
+.ox-config-option{display:flex;align-items:center;text-align:left;width:100%;min-height:65px;gap:13px;padding:13px 16px;border-radius:13px;background:#fff;border:1px solid #e0e8f1;color:#1d3553;cursor:pointer;transition:background .15s,border-color .15s}
+.ox-config-option:hover{background:#f9fbfe;border-color:#f1a286}
+.ox-config-option-icon{display:inline-flex;align-items:center;justify-content:center;background:#fdf0ea;color:#d75420;border-radius:11px;width:37px;height:37px;flex:none}
+.ox-config-option-title{font-size:13px;font-weight:700;line-height:1.5;flex:1}
+.ox-config-option-arrow{color:#a7b3c1;flex:none}
+
+.ox-standalone-header{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.ox-header-eyebrow{font-size:10px;color:#e65a20;letter-spacing:.13em;font-weight:800;text-transform:uppercase}
+.ox-standalone-header h1{font-size:26px;color:#1d304a;font-weight:800;letter-spacing:-.7px;margin:6px 0}
+.ox-standalone-header p{font-size:12px;color:#76879e;margin:0}
+.ox-header-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ox-header-actions .primary-btn{color:#fff!important;background:#e9551d!important;border:1px solid #e9551d!important;min-height:42px;border-radius:11px!important;font-size:13px;font-weight:700;padding:9px 16px;box-shadow:0 8px 20px #e9551d22}
+.ox-header-actions .ox-config-trigger{border:1px solid #dfe6ef;background:#fff;color:#62758e;border-radius:11px;min-height:42px;padding:9px 15px;font-weight:650}
+.ox-header-actions .ox-config-trigger:hover{background:#f8fafd}
+@media(max-width:650px){.ox-standalone-header{align-items:flex-start;flex-direction:column}}

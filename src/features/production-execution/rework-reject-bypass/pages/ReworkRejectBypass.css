@@ -1,0 +1,170 @@
+.oxdesk *{box-sizing:border-box}
+
+.oxdesk button,
+.oxdesk input,
+.oxdesk select,
+.oxdesk textarea{font:inherit}
+
+.oxdesk-small{display:block;font-size:11px;font-weight:750;letter-spacing:.07em;color:#66809b}
+
+.oxdesk-ghost{border:0;border-radius:9px;padding:10px 15px;color:#335776;background:transparent;cursor:pointer}
+
+.oxdesk-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:17px}
+
+.oxdesk-steps span{display:flex;align-items:center;gap:8px;background:#edf2f7;border:1px solid #e1e8f2;border-radius:10px;padding:10px 12px;font-size:12px;color:#70839a}
+
+.oxdesk-steps b{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#e1e8f2;color:#55728e}
+
+.oxdesk-steps .current{background:#fff4ee;color:#16518b;border-color:#a8ccec;font-weight:700}
+
+.oxdesk-steps .current b{background:#14609e;color:white}
+
+.oxdesk-steps .passed b{background:#1b9674;color:white}
+
+.oxdesk-scan,
+.oxdesk-unit,
+.oxdesk-form,
+.oxdesk-empty,
+.oxdesk-history{background:#fff;border:1px solid #e1eaf3;box-shadow:0 4px 15px #173b5d0b;border-radius:16px}
+
+.oxdesk-scan{padding:18px}
+
+.oxdesk-scan label,
+.oxdesk-form label{font-size:13px;font-weight:750;display:block;margin-bottom:8px}
+
+.oxdesk-scanline{display:flex;gap:10px}
+
+.oxdesk-scanline input{flex:1;min-width:0;border:1px solid #d3e0ec;border-radius:10px;padding:12px 14px;outline-color:#2876b7}
+
+.oxdesk-scanline button,
+.oxdesk-primary{border:0;background:#e2561f;color:white;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}
+
+.oxdesk button:disabled{opacity:.53;cursor:not-allowed}
+
+.oxdesk-alert{border-radius:11px;margin-top:13px;padding:12px 15px;font-size:13px}
+
+.oxdesk-alert.error{border:1px solid #f0c9d0;color:#a12439;background:#fff1f3}
+
+.oxdesk-alert.good{border:1px solid #bee5d2;background:#edf9f3;color:#13683d}
+
+.oxdesk-empty{text-align:center;padding:54px 18px;margin-top:18px}
+
+.oxdesk-empty p,
+.oxdesk-unit span:not(.oxdesk-small):not(.oxdesk-pill){color:#73869a;font-size:12px}
+
+.oxdesk-big-icon{font-size:35px;color:#8cabc9}
+
+.oxdesk-unit{margin-top:16px;padding:18px;display:grid;grid-template-columns:1.6fr 1.4fr 1.4fr auto;align-items:center;gap:20px}
+
+.oxdesk-unit h2{font-size:18px;margin:5px 0 8px}
+
+.oxdesk-unit strong,
+.oxdesk-unit span:not(.oxdesk-small):not(.oxdesk-pill){display:block;margin-top:6px}
+
+.oxdesk-unit strong{font-size:13px}
+
+.oxdesk-pill{display:inline-block;border-radius:50px;background:#e7f1fa;color:#25567e;font-size:11px;padding:5px 10px}
+
+.oxdesk-blocked{margin-top:17px;background:#fffbf3;border:1px solid #ecd7a6;border-radius:15px;padding:22px;display:flex;gap:16px;align-items:flex-start}
+
+.oxdesk-blocked-icon{display:grid;place-items:center;border-radius:50%;flex:none;width:34px;height:34px;background:#f5e4b4;color:#89621e;font-weight:900}
+
+.oxdesk-blocked h2{font-size:17px;margin:0 0 9px}
+
+.oxdesk-blocked p{font-size:13px;line-height:1.6;color:#5d6d7d;margin:0 0 15px}
+
+.oxdesk-nextstep{display:flex;flex-direction:column;gap:6px;border-left:3px solid #d5a34a;padding:6px 12px;font-size:13px;margin-bottom:16px}
+
+.oxdesk-nextstep span{color:#58728b;line-height:1.5}
+
+.oxdesk-link{display:inline-block;background:#e2561f;color:white;text-decoration:none;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:750}
+
+.oxdesk-details{margin-top:13px;font-size:12px;color:#657990}
+
+.oxdesk-details summary{cursor:pointer;font-weight:700}
+
+.oxdesk-details li{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+
+.oxdesk-sectiontitle{display:flex;justify-content:space-between;align-items:center;margin:24px 0 14px}
+
+.oxdesk-sectiontitle h2{margin:0;font-size:18px}
+
+.oxdesk-sectiontitle span{font-size:12px;color:#7e90a5}
+
+.oxdesk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+
+.oxdesk-action{background:#fff;border:1px solid #dfe9f3;border-radius:15px;padding:18px;min-height:128px;text-align:left;display:flex;flex-direction:column;gap:7px;cursor:pointer;color:#18334f;transition:transform .18s,box-shadow .18s,border-color .18s}
+
+.oxdesk-action:hover{transform:translateY(-2px);box-shadow:0 8px 20px #183d5c1c}
+
+.oxdesk-action.selected{background:#f2f8ff;border-color:#e2561f;box-shadow:0 0 0 1px #e2561f}
+
+.oxdesk-actionicon{font-size:26px;color:#357aad}
+
+.oxdesk-action strong{font-size:15px}
+
+.oxdesk-action span:not(.oxdesk-actionicon){font-size:12px;color:#75889c}
+
+.oxdesk-action .oxdesk-action-available{color:#178259!important;font-weight:700}
+
+.oxdesk-form,
+.oxdesk-history{margin-top:20px;padding:22px;max-width:850px;animation:oxdesk-rise .22s ease-out}
+
+.oxdesk-form-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+
+.oxdesk-form-head h2{margin:0;font-size:19px;flex:1}
+
+.oxdesk-form label{margin:17px 0 8px}
+
+.oxdesk-form select,
+.oxdesk-form textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #d2deea;background:#fff;color:#243d55}
+
+.oxdesk-destination,
+.oxdesk-review{margin-top:16px;background:#f2f7fc;border:1px solid #dfebf6;border-radius:10px;padding:14px}
+
+.oxdesk-destination span,
+.oxdesk-destination small{display:block;color:#68849d;font-size:11px}
+
+.oxdesk-destination strong{display:block;margin:7px 0}
+
+.oxdesk-review p{font-size:12px;line-height:1.5;color:#586f84;margin:8px 0}
+
+.oxdesk-controls{display:flex;gap:9px;margin-top:18px}
+
+.oxdesk-historytop{display:flex;align-items:center;justify-content:space-between}
+
+.oxdesk-historytop h2{font-size:18px}
+
+.oxdesk-history p{font-size:13px;color:#74879a}
+
+.oxdesk-timeline{border-left:2px solid #d6e4f0;margin:18px 0 0 10px}
+
+.oxdesk-event{position:relative;padding:0 0 19px 22px}
+
+.oxdesk-dot{position:absolute;left:-7px;top:5px;width:12px;height:12px;background:#286eae;border-radius:50%;box-shadow:0 0 0 2px #e1edf7}
+
+.oxdesk-event strong,
+.oxdesk-event span{display:block}
+
+.oxdesk-event span{color:#7089a1;font-size:11px;margin:5px 0}
+
+.oxdesk-footer{font-size:11px;color:#7d90a3;margin:20px 0}
+
+@keyframes oxdesk-rise{from{opacity:.6;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.oxdesk-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.oxdesk-unit{grid-template-columns:1fr 1fr}
+
+.oxdesk-actions{grid-template-columns:1fr}
+
+.oxdesk-scanline{flex-direction:column}
+
+.oxdesk-blocked{padding:16px}
+
+.oxdesk-form{padding:16px}
+}
+@media(max-width:500px){.oxdesk-unit{grid-template-columns:1fr}
+
+.oxdesk-steps span{font-size:11px}
+}
+

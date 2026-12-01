@@ -159,7 +159,7 @@ function StationModal({
 
     return (
 
-        <Modal
+        <Modal className="master-data-drawer"
 
             show={show}
 

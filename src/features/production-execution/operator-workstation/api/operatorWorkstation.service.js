@@ -826,3 +826,18 @@ const operatorWorkstationService = {
 
 
 export default operatorWorkstationService;
+// Scanner-first manual LINE workflows. Backend revalidates all scope and identity.
+export const getSmartWorkstationContext = async params =>
+  (await api.get(`${BASE_URL}/smart/context`,{params:cleanParams(params)}))?.data?.data;
+export const scanSmartEngine = async payload =>
+  (await api.post(`${BASE_URL}/smart/engine`,payload))?.data?.data;
+export const scanSmartComponent = async payload =>
+  (await api.post(`${BASE_URL}/smart/component`,payload))?.data?.data;
+
+export const getSmartScannerBindings = async companyId =>
+  (await api.get(`${BASE_URL}/smart/scanner-bindings`,{params:{company_id:companyId}}))?.data?.data;
+export const saveSmartScannerBinding = async payload =>
+  (await api.post(`${BASE_URL}/smart/scanner-bindings`,payload))?.data?.data;
+
+export const moveSmartEngine = async payload =>
+  (await api.post(`${BASE_URL}/smart/move`,payload))?.data?.data;

@@ -83,7 +83,11 @@ function FormGrid({
                             error={errors[field.name]}
 
                             onChange={(e) => {
-
+                                // Preserve configured cascading-select handlers when present.
+                                if (typeof field.onChange === "function") {
+                                    field.onChange(e);
+                                    return;
+                                }
                                 const {
 
                                     name,

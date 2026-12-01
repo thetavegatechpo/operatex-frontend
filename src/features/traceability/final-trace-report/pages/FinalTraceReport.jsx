@@ -1,23 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { getModuleStatus } from "../api/final-trace-report.service.js";
-import "./FinalTraceReport.css";
-
-/** Integration shell only. No invented runtime records or success states. */
-export default function FinalTraceReport() {
-  const [state, setState] = useState({ loading: true, error: "" });
-  useEffect(() => {
-    const controller = new AbortController();
-    getModuleStatus(controller.signal)
-      .then(result => setState({ loading: false, error: result?.message || "Backend integration pending" }))
-      .catch(err => { if (!controller.signal.aborted) setState({ loading: false, error: err.message }); });
-    return () => controller.abort();
-  }, []);
-  return <main className="ox-module-shell">
-    <header><span className="ox-module-area">Traceability</span><h1>Final Trace Report</h1></header>
-    <section role="status" className="ox-module-panel">
-      <strong>{state.loading ? "Checking backend integration…" : "Integration pending"}</strong>
-      <p>{state.loading ? "" : state.error}</p>
-      <p>This module is registered in the frontend and backend architecture, but requires validated database tables, company-scoped repository queries, permissions, and workflow rules before operational use.</p>
-    </section>
-  </main>;
+import React,{useState} from 'react';
+import {getUnitTrace} from '../api/final-trace-report.service.js';
+import './FinalTraceReport.css';
+export default function FinalTraceReport(){
+ const [serial,setSerial]=useState('');const [data,setData]=useState(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+ async function submit(e){e.preventDefault();setBusy(true);setError('');setData(null);try{setData(await getUnitTrace(serial.trim()));}catch(e){setError(e?.response?.data?.message||e.message||'Trace report unavailable');}finally{setBusy(false);}}
+ return <main className="ox-module-shell"><header><span className="ox-module-area">Traceability</span><h1>Final Trace Report</h1><p>Registered unit history — barcode validation and rejection evidence</p></header>
+ <section className="ox-module-panel"><form onSubmit={submit} className="ox-trace-form"><label htmlFor="trace-serial">Engine / VIN / Unit serial</label><input id="trace-serial" autoFocus value={serial} onChange={e=>setSerial(e.target.value)} required maxLength={150} placeholder="Scan or enter registered serial"/><button disabled={busy||!serial.trim()}>{busy?'Searching…':'Find unit'}</button></form>{error&&<p role="alert" className="ox-trace-error">{error}</p>}</section>
+ {data&&<><section className="ox-module-panel"><h2>Unit and production assignment</h2><div className="ox-trace-grid"><span><small>Unit</small><strong>{data.unit.unit_serial}</strong></span><span><small>Status</small><strong>{data.unit.unit_status}</strong></span><span><small>Machine</small><strong>{data.unit.machine_name||'Not assigned'}</strong></span><span><small>Part</small><strong>{data.unit.part_name||data.unit.part_code||'—'}</strong></span><span><small>Original plan</small><strong>{data.unit.plan_no||'—'}</strong></span><span><small>Production date</small><strong>{String(data.unit.plan_date||'—').slice(0,10)}</strong></span></div></section>
+ <section className="ox-module-panel"><h2>Barcode validations ({data.scans.length})</h2><div className="ox-trace-scroll"><table><thead><tr><th>Date</th><th>Barcode</th><th>Scan</th><th>Validation</th><th>Machine</th><th>Failure</th></tr></thead><tbody>{data.scans.map(s=><tr key={s.scan_id}><td>{new Date(s.event_ts).toLocaleString()}</td><td>{s.barcode}</td><td>{s.result}</td><td>{s.validation_result||'—'}</td><td>{s.machine_name||'—'}</td><td>{s.failure_reason||'—'}</td></tr>)}{!data.scans.length&&<tr><td colSpan={6}>No scans linked to this unit</td></tr>}</tbody></table></div></section>
+ <section className="ox-module-panel"><h2>Part rejections ({data.rejections.length})</h2><div className="ox-trace-scroll"><table><thead><tr><th>Date</th><th>Reason</th><th>Qty</th><th>Source</th><th>Quality loss</th></tr></thead><tbody>{data.rejections.map(r=><tr key={r.rejection_id}><td>{new Date(r.event_ts).toLocaleString()}</td><td>{r.reason_name||r.reason_code||'—'}</td><td>{r.qty}</td><td>{r.source_system}</td><td>{r.quality_loss_created?'Linked':'Not linked'}</td></tr>)}{!data.rejections.length&&<tr><td colSpan={5}>No rejections linked to this unit</td></tr>}</tbody></table></div></section><p className="ox-trace-note">Read-only report. Shows linked unit scans and rejection events, not a certification of complete fitting, end-of-line testing, or PLC release.</p></>}
+ </main>;
 }

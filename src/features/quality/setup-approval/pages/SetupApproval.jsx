@@ -16,6 +16,7 @@ import {
   Settings2,
   ShieldCheck,
   Workflow,
+  History, ArrowRight, Download, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2,
 } from "lucide-react";
 import apiClient from "../../../../shared/api/client.js";
 import { setupApprovalService as api } from
@@ -25,12 +26,19 @@ import partService from "../../../master-data/part-master/api/part.service.js";
 import processService from "../../../master-data/process-master/api/process.service.js";
 import "./SetupApproval.css";
 const allTabs = [
-  ["dashboard", "Overview & Reports", Activity, "view"],
-  ["rules", "Setup Rules", Settings2, "config"],
-  ["templates", "Checkpoints", ClipboardList, "config"],
-  ["workflows", "Workflows", Workflow, "config"],
-  ["execution", "Setup Execution", ClipboardCheck, "execute"],
-  ["approvals", "Approvals", ShieldCheck, "approve"],
+  ["execution", "Live Setup", ClipboardCheck, "execute"],
+  ["approvals", "Pending Approvals", ShieldCheck, "approve"],
+  ["configuration", "Setup Master", Settings2, "config"],
+  ["history", "Setup History", History, "report"],
+  ["dashboard", "Dashboard", Activity, "view"],
+];
+const setupStages = [
+  "Setup identified", "Inspection", "Supporting checks", "Approval", "Quality clearance"
+];
+const configTabs = [
+  ["rules", "Setup Rules", Settings2],
+  ["templates", "Templates & Checkpoints", ClipboardList],
+  ["workflows", "Approval Workflow", Workflow],
 ];
 
 
@@ -115,7 +123,7 @@ const initialTemplate = {
   template_name: "",
   activity_type: "SETUP",
   version_no: 1,
-  is_active: false,
+  is_active: true,
   effective_from: toLocalDateTime(),
   effective_to: "",
 };
@@ -256,7 +264,11 @@ function Panel({ title, children }) {
 }
 
 export default function SetupApproval() {
-  const [tab, setTab] = useState("dashboard");
+  const [tab, setTab] = useState("execution");
+  const [configSection, setConfigSection] = useState("rules");
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyDecision, setHistoryDecision] = useState("ALL");
+  const [historyExpanded, setHistoryExpanded] = useState({});
   const [runtime, setRuntime] = useState([]);
   const [reports, setReports] = useState([]);
   const [rules, setRules] = useState([]);
@@ -274,12 +286,13 @@ export default function SetupApproval() {
   const [workflow, setWorkflow] = useState(initialWorkflow);
   const [template, setTemplate] = useState(initialTemplate);
   const [templateId, setTemplateId] = useState("");
-  const [newTemplates, setNewTemplates] = useState([]);
+  const [setupTemplates, setSetupTemplates] = useState([]);
   const [steps, setSteps] = useState([]);
   const [step, setStep] = useState(initialStep);
   const [editingStep, setEditingStep] = useState(null);
 
   const [selectedSetup, setSelectedSetup] = useState("");
+  const [readiness, setReadiness] = useState(null);
   const [activityId, setActivityId] = useState("");
   const [answers, setAnswers] = useState({});
   const [inspectionSteps, setInspectionSteps] = useState([]);
@@ -296,6 +309,9 @@ const [parts, setParts] = useState([]);
 const [processes, setProcesses] = useState([]);
 const [masterLoading, setMasterLoading] = useState(true);
 const [masterError, setMasterError] = useState("");
+const [approverRoles, setApproverRoles] = useState([]);
+const [roleLoading, setRoleLoading] = useState(false);
+const [roleError, setRoleError] = useState("");
 const ruleFormRef = useRef(null);
 
 
@@ -387,6 +403,29 @@ useEffect(() => {
     setTab(visibleTabs[0]?.[0] ?? null);
   }
 }, [permissionsLoading, permissionsError, userPermissions, tab]);
+// Approver roles are loaded from Setup Approval's authenticated role catalog.
+useEffect(() => {
+  if (permissionsLoading || permissionsError || !can("config")) {
+    setApproverRoles([]);
+    return;
+  }
+  let active = true;
+  setRoleLoading(true);
+  setRoleError("");
+  api.roles().then((rows) => {
+    if (!active) return;
+    if (!Array.isArray(rows)) throw new Error("Unexpected role catalog response");
+    setApproverRoles(rows.map(r => ({
+      id: String(r.role_id), name: r.role_name
+    })));
+  }).catch((e) => {
+    if (!active) return;
+    setApproverRoles([]);
+    setRoleError(messageOf(e));
+  }).finally(() => { if (active) setRoleLoading(false); });
+  return () => { active = false; };
+}, [permissionsLoading, permissionsError, userPermissions]);
+
 // Load existing machine, part and process masters
 
 useEffect(() => {
@@ -518,6 +557,7 @@ const refresh = useCallback(async () => {
   if (allowed("view") || allowed("config")) {
     requests.push(["rules", api.config, setRules]);
     requests.push(["workflows", api.workflows, setWorkflows]);
+    if (allowed("config")) requests.push(["templates", api.templates, setSetupTemplates]);
   }
 
   if (allowed("execute") && allowed("view")) {
@@ -584,48 +624,22 @@ useEffect(() => {
     }
   };
 
-  // Names come only from backend records; identifiers are used internally.
-  const templateChoices = useMemo(() => {
-    const map = new Map();
-    for (const r of rules) {
-      if (r.activity_template_id && (r.template_name || r.template_code)) {
-        map.set(String(r.activity_template_id), {
-          id: String(r.activity_template_id),
-          name: r.template_name || r.template_code,
-        });
-      }
-    }
-    for (const t of newTemplates) {
-      if (t.activity_template_id) {
-        map.set(String(t.activity_template_id), {
-          id: String(t.activity_template_id),
-          name: t.template_name || t.template_code,
-        });
-      }
-    }
-    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [rules, newTemplates]);
+  // Load the authoritative SETUP-only template catalog from PostgreSQL.
+  // Do not derive templates from rules; unassigned templates must remain selectable.
+  const templateChoices = useMemo(() =>
+    setupTemplates
+      .filter(t => t.activity_type === "SETUP" && !t.is_deleted)
+      .map(t => ({
+        id: String(t.activity_template_id),
+        name: `${t.template_name || t.template_code} (v${t.version_no})${t.is_active ? "" : " — Inactive"}`,
+        disabled: !t.is_active || new Date(t.effective_from) > new Date() || (t.effective_to && new Date(t.effective_to) <= new Date()),
+      }))
+      .sort((a,b) => a.name.localeCompare(b.name)),
+    [setupTemplates]
+  );
 
-  // The currently exposed workflow data is not a complete role master.
-  // Reuse roles already returned by backend workflows; never invent role IDs.
-  const roleChoices = useMemo(() => {
-    const map = new Map();
-    for (const w of workflows) {
-      const stages = Array.isArray(w.steps) ? w.steps : [];
-      for (const stage of stages) {
-        if (Number.isSafeInteger(Number(stage.role_id)) &&
-            Number(stage.role_id) > 0 &&
-            typeof stage.required_role === "string" &&
-            stage.required_role.trim()) {
-          map.set(String(stage.role_id), {
-            id: String(stage.role_id),
-            name: stage.required_role.trim(),
-          });
-        }
-      }
-    }
-    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [workflows]);
+  // Authoritative company-scoped roles. Never infer roles from prior workflows.
+  const roleChoices = approverRoles;
 
   const namedSetup = (record) => {
     if (!record) return "Setup unavailable";
@@ -723,7 +737,7 @@ useEffect(() => {
 
     if (result) {
       setTemplateId(result.activity_template_id);
-      setNewTemplates(previous => [...previous, result]);
+      await refresh();
       setTemplate(initialTemplate);
       setSteps([]);
     }
@@ -792,6 +806,8 @@ useEffect(() => {
     if (!result) return;
 
     setActivityId(result.activity_execution_id);
+    setAnswers({});
+    setReadiness(null);
     setExecutionKey(newKey());
 
     const checks = await run(
@@ -800,6 +816,18 @@ useEffect(() => {
     );
 
     if (checks) setInspectionSteps(rows(checks));
+  };
+
+  const checkSetupReadiness = async () => {
+    if (!selectedOption?.setup_execution_id) {
+      setError("Select a setup to check its quality clearance.");
+      return;
+    }
+    const result = await run(
+      () => api.readiness(selectedOption.setup_execution_id),
+      "Latest Setup Quality clearance checked."
+    );
+    if (result) setReadiness(result);
   };
 
   const loadInspection = async () => {
@@ -918,6 +946,7 @@ const handleEditRule = (selectedRule) => {
 
     if (result) {
       setApprovalKey(newKey());
+      setReadiness(null);
       await refresh();
       setTab("approvals");
     }
@@ -954,7 +983,7 @@ const handleEditRule = (selectedRule) => {
         <div>
           <small>OPERATEX / QUALITY MANAGEMENT</small>
           <h1>Setup Approval</h1>
-          <p>First-piece verification and controlled setup approval</p>
+          <p>Live setup inspection · controlled approval · setup history</p>
         </div>
         <button onClick={refresh} disabled={loading || busy}>
           <RefreshCw size={16} /> Refresh
@@ -980,19 +1009,26 @@ const handleEditRule = (selectedRule) => {
     No Setup Approval sections are assigned to your account.
   </div>
 ) : (
-  <nav className="sa-tabs">
-    {visibleTabs.map(([id, name, Icon]) => (
-      <button
-        key={id}
-        type="button"
-        className={tab === id ? "active" : ""}
-        onClick={() => setTab(id)}
-      >
-        <Icon size={16} />
-        {name}
-      </button>
-    ))}
-  </nav>
+  <>
+    <nav className="sa-tabs sa-primary-tabs" aria-label="Setup Approval sections">
+      {visibleTabs.map(([id, name, Icon]) => (
+        <button key={id} type="button"
+          className={tab === id ? "active" : ""}
+          onClick={() => setTab(id)}>
+          <Icon size={17}/>{name}
+          {id === "approvals" && stats.pending > 0 && <span className="sa-tab-counter">{stats.pending}</span>}
+        </button>
+      ))}
+    </nav>
+    {tab === "configuration" && can("config") && (
+      <nav className="sa-config-tabs" aria-label="Setup Master sections">
+        {configTabs.map(([key, label, Icon]) => (
+          <button type="button" className={configSection === key ? "active" : ""}
+            key={key} onClick={() => setConfigSection(key)}><Icon size={16}/>{label}</button>
+        ))}
+      </nav>
+    )}
+  </>
 )}
 
 
@@ -1001,6 +1037,14 @@ const handleEditRule = (selectedRule) => {
   (can("view") || can("report")) &&
   tab === "dashboard" && (
   <>
+    <section className="sa-section-banner">
+      <div><small>QUALITY OVERVIEW</small><h2>Setup Approval Dashboard</h2>
+        <p>Actual approval decisions from the runtime API. Setup and machine clearance are separate statuses.</p></div>
+      <div className="sa-dashboard-actions">
+        {can("execute") && <button type="button" onClick={() => setTab("execution")}><ClipboardCheck size={16}/> Open Live Setup <ArrowRight size={14}/></button>}
+        {can("approve") && <button type="button" onClick={() => { setFilter("PENDING");setTab("approvals"); }}><ShieldCheck size={16}/> Review Pending</button>}
+      </div>
+    </section>
     {/* KPI SUMMARY */}
     <div className="sa-stats">
       {[
@@ -1106,10 +1150,29 @@ const handleEditRule = (selectedRule) => {
         Production clearance is evaluated separately.
       </p>
     </Panel>
-    
-    {/* REPORTS IN SAME DASHBOARD */}
-    {can("report") && (
-  <Panel title="Setup Approval Report">
+    {can("execute") && <Panel title="Eligible Setup Executions">
+      <p className="sa-hint">These are setup contexts returned by the backend selection API, not confirmed production clearances.</p>
+      <div className="sa-table-scroll"><table><thead><tr><th>Machine / part / rule</th><th>Setup reference</th><th>Action</th></tr></thead><tbody>
+        {options.slice(0, 12).map(o => <tr key={`${o.setup_execution_id}:${o.setup_rule_config_id}`}>
+          <td>{namedSetup(o)}</td><td>{show(o.setup_execution_id)}</td>
+          <td><button type="button" onClick={() => {
+            setSelectedSetup(`${o.setup_execution_id}:${o.setup_rule_config_id}`);
+            setActivityId("");setInspectionSteps([]);setAnswers({});setReadiness(null);setTab("execution");
+          }}>Open setup <ArrowRight size={14}/></button></td></tr>)}
+        {!options.length && <tr><td colSpan={3} className="sa-empty">No eligible setup currently returned.</td></tr>}
+      </tbody></table></div>
+    </Panel>}
+  </>
+)}
+
+{(can("view") || can("report")) && tab === "history" && (
+  <>
+    <section className="sa-section-banner">
+      <div><small>TRACEABILITY & QUALITY HISTORY</small><h2>Setup History</h2>
+        <p>Review actual setup decisions, observations and recorded approval history.</p></div>
+      <button type="button" onClick={refresh} disabled={loading || busy}><RefreshCw size={16}/> Refresh</button>
+    </section>
+    <Panel title="Detailed Setup Approval History">
 
   
 
@@ -1129,6 +1192,32 @@ const handleEditRule = (selectedRule) => {
         </button>
       </div>
 
+      <div className="sa-history-filters">
+        <label><span>Search machine, rule or remarks</span><input value={historySearch}
+          onChange={e => setHistorySearch(e.target.value)} placeholder="Search setup history" /></label>
+        <label><span>Decision</span><select value={historyDecision}
+          onChange={e => setHistoryDecision(e.target.value)}>
+          <option value="ALL">All decisions</option><option value="PENDING">Pending</option>
+          <option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option>
+        </select></label>
+        <button type="button" onClick={() => {
+          const records = reports.filter(item => {
+            const status = String(item.decision || "PENDING").toUpperCase();
+            const q = historySearch.trim().toLowerCase();
+            return (historyDecision === "ALL" || status === historyDecision) &&
+              (!q || [item.machine_name, getMachineName(item.machine_id), item.rule_code,
+                item.remarks, item.setup_execution_id].some(v => String(v || "").toLowerCase().includes(q)));
+          });
+          const csvValue = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          const lines = [["Machine", "Setup Rule", "Approval Level", "Decision", "Remarks", "Date", "Setup Execution ID"].join(","),
+            ...records.map(r => [r.machine_name || getMachineName(r.machine_id), r.rule_code || "",
+              r.step_no, r.decision, r.remarks, r.decided_at || r.created_at, r.setup_execution_id].map(csvValue).join(","))];
+          const blob = new Blob(["\ufeff", lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob); link.download = "setup-approval-history.csv";
+          document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+        }}><Download size={15}/> Export CSV</button>
+      </div>
       <div className="sa-table-scroll">
         <table>
           <thead>
@@ -1138,12 +1227,18 @@ const handleEditRule = (selectedRule) => {
               <th>Level</th>
               <th>Decision</th>
               <th>Remarks</th>
-              <th>Date</th>
+              <th>Date</th><th>Details</th>
             </tr>
           </thead>
 
           <tbody>
-            {reports.map((item, index) => {
+            {reports.filter(item => {
+              const status = String(item.decision || "PENDING").toUpperCase();
+              const q = historySearch.trim().toLowerCase();
+              return (historyDecision === "ALL" || status === historyDecision) &&
+                (!q || [item.machine_name, getMachineName(item.machine_id), item.rule_code,
+                  item.remarks, item.setup_execution_id].some(v => String(v || "").toLowerCase().includes(q)));
+            }).map((item, index) => {
               const linkedRule = rules.find(
                 (rule) =>
                   rule.setup_rule_config_id ===
@@ -1155,9 +1250,8 @@ const handleEditRule = (selectedRule) => {
               ).toUpperCase();
 
               return (
-                <tr
-                  key={item.setup_approval_id || index}
-                >
+                <React.Fragment key={item.setup_approval_id || index}>
+                <tr>
                   <td>
                     {item.machine_name ||
                       (item.machine_id
@@ -1189,19 +1283,32 @@ const handleEditRule = (selectedRule) => {
                     {item.remarks || "—"}
                   </td>
 
-                  <td>
-                    {formatDate(
-                      item.decided_at || item.created_at
-                    )}
-                  </td>
+                  <td>{formatDate(item.decided_at || item.created_at)}</td>
+                  <td><button type="button" className="sa-link-button"
+                    onClick={() => setHistoryExpanded(prev => ({...prev,
+                      [item.setup_approval_id || index]: !prev[item.setup_approval_id || index]}))}>
+                    {historyExpanded[item.setup_approval_id || index] ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}
+                    Details
+                  </button></td>
                 </tr>
+                {historyExpanded[item.setup_approval_id || index] && <tr className="sa-history-detail-row">
+                  <td colSpan={7}><div className="sa-history-detail-grid">
+                    <span><b>Setup execution</b>{show(item.setup_execution_id)}</span>
+                    <span><b>Inspection</b>{show(item.activity_execution_id)}</span>
+                    <span><b>Approval round</b>{show(item.approval_round)}</span>
+                    <span><b>Requested by</b>{show(item.requested_by)}</span>
+                    <span><b>Reviewed by</b>{show(item.decided_by)}</span>
+                    <span><b>Reviewed at</b>{formatDate(item.decided_at)}</span>
+                  </div></td>
+                </tr>}
+                </React.Fragment>
               );
             })}
 
             {!reports.length && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="sa-empty"
                 >
                   {loading
@@ -1214,12 +1321,16 @@ const handleEditRule = (selectedRule) => {
         </table>
       </div>
     </Panel>
-    )}
   </>
 )}
 
-
-      {can("config") && tab === "rules" && (
+      {can("config") && tab === "configuration" && (
+        <section className="sa-section-banner sa-config-banner">
+          <div><small>ADMINISTRATION / CONFIGURATION</small><h2>Setup Master</h2>
+            <p>Maintain actual machine/part rules, revisioned templates, checkpoints and approval workflows.</p></div>
+        </section>
+      )}
+      {can("config") && tab === "configuration" && configSection === "rules" && (
         <>
           <div ref={ruleFormRef}>
   <Panel title={editingRule ? "Edit Setup Rule" : "New Setup Rule"}>
@@ -1315,7 +1426,7 @@ const handleEditRule = (selectedRule) => {
                 })}>
                 <option value="">Select Setup Template</option>
                 {templateChoices.map(t => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id} disabled={t.disabled}>{t.name}</option>
                 ))}
               </Select>
 
@@ -1362,9 +1473,7 @@ const handleEditRule = (selectedRule) => {
           </Panel>
            </div>
           {!templateChoices.length && (
-            <p className="sa-hint">No Setup templates were returned by the current
-              rules. Create a template first, or expose a tenant-scoped template
-              catalog from the backend to select pre-existing unassigned templates.
+            <p className="sa-hint">No SETUP templates were found in the company template catalog. Open Templates & Checkpoints and create a SETUP template first.
             </p>
           )}
           <Panel title="Configured Rules">
@@ -1415,7 +1524,7 @@ const handleEditRule = (selectedRule) => {
         </>
       )}
 
-      {can("config") && tab === "workflows" && (
+      {can("config") && tab === "configuration" && configSection === "workflows" && (
         <>
           <Panel title="Create Approval Workflow">
             <form className="sa-form" onSubmit={saveWorkflow}>
@@ -1442,11 +1551,10 @@ const handleEditRule = (selectedRule) => {
 
               <div className="sa-wide">
                 <h3>Approval Levels</h3>
-                {!roleChoices.length && (
-                  <p className="sa-hint" role="status">
-                    No role catalog is available from the current Setup Approval API.
-                    Role selection requires an authenticated, company-scoped role-list endpoint.
-                  </p>
+                {roleLoading && <p className="sa-hint" role="status">Loading approver roles…</p>}
+                {roleError && <p className="sa-error" role="alert">Could not load approver roles: {roleError}</p>}
+                {!roleLoading && !roleError && !roleChoices.length && (
+                  <p className="sa-hint" role="status">No active roles assigned to active users in this company. Configure an eligible user-role assignment first.</p>
                 )}
                 {workflow.steps.map((s, index) => {
                   const update = (field, value) => {
@@ -1568,7 +1676,7 @@ const handleEditRule = (selectedRule) => {
         </>
       )}
 
-      {can("config") && tab === "templates" && (
+      {can("config") && tab === "configuration" && configSection === "templates" && (
         <>
           <Panel title="Create Setup Template">
             <form className="sa-form" onSubmit={saveTemplate}>
@@ -1755,6 +1863,28 @@ const handleEditRule = (selectedRule) => {
 
       {can("execute") && tab === "execution" && (
         <>
+          <section className="sa-section-banner sa-execution-banner">
+            <div><small>OPERATOR WORKSPACE</small><h2>Live Setup Inspection</h2>
+              <p>Choose an eligible changeover, record the actual checks and request the configured approval.</p></div>
+            <span className="sa-live-chip"><span/> LIVE DATA</span>
+          </section>
+          <div className="sa-flow-steps" aria-label="Setup approval process">
+            {setupStages.map((stage, index) => {
+              const activeStep = !selectedOption ? 0 : readiness?.setup_clearance ? 4 :
+                runtime.some(r => String(r.setup_execution_id) === String(selectedOption.setup_execution_id) && r.decision === "PENDING") ? 3 :
+                activityId && inspectionSteps.length ? 1 : 0;
+              return <div key={stage} className={`sa-flow-step ${activeStep === index ? "current" : activeStep > index ? "done" : ""}`}>
+                <span>{activeStep > index ? <CheckCircle2 size={17}/> : index+1}</span>
+                <small>{stage}</small>
+              </div>;
+            })}
+          </div>
+          {selectedOption && <div className="sa-current-setup">
+            <div><span>Current machine / part / rule</span><strong>{namedSetup(selectedOption)}</strong></div>
+            <div><span>Setup reference</span><strong>{show(selectedOption.setup_execution_id)}</strong></div>
+            <div><span>Quality clearance</span><strong>{readiness ? (readiness.setup_clearance ? "Quality passed (interlock separate)" : "Blocked") : "Not evaluated"}</strong></div>
+          </div>}
+          <p className="sa-guide-note"><AlertTriangle size={16}/> All inspection results and approval decisions are validated by the server. Quality clearance is not a machine-start permission.</p>
           <Panel title="Select Eligible Setup">
             <Select label="Machine / Setup / Rule"
               value={selectedSetup}
@@ -1913,6 +2043,22 @@ const handleEditRule = (selectedRule) => {
               </button>
             </div>
 
+            <div className="sa-actions">
+              <button type="button" disabled={busy || !selectedOption}
+                onClick={checkSetupReadiness}>
+                Check Setup Quality Clearance
+              </button>
+            </div>
+            {readiness && (
+              <div className="sa-panel" role="status" aria-live="polite">
+                <strong>{readiness.setup_clearance ?
+                  "Quality Clearance: PASSED" :
+                  "Quality Clearance: BLOCKED"}</strong>
+                <p>{readiness.setup_clearance ?
+                  "Quality prerequisites and approval steps passed. Overall production readiness is evaluated by the Interlock module." :
+                  (readiness.reasons || []).join(" · ")}</p>
+              </div>
+            )}
             <p className="sa-hint">
               Complete the inspection before requesting approval.
               NOK results must retain their readings and remarks.
@@ -1925,6 +2071,12 @@ const handleEditRule = (selectedRule) => {
 
      
 {can("approve") && tab === "approvals" && (
+  <>
+    <section className="sa-section-banner">
+      <div><small>AUTHORIZED REVIEW</small><h2>Pending Approvals</h2>
+        <p>Review submitted evidence before recording a decision. Authorization is enforced by the backend.</p></div>
+      <strong className="sa-queue-count">{stats.pending} pending</strong>
+    </section>
   <Panel title="Setup Approval Queue">
     <Select
       label="Filter by Status"
@@ -1991,7 +2143,7 @@ const handleEditRule = (selectedRule) => {
                   setRemarks("");
                 }}
               >
-                Approve
+                Review / Approve
               </button>
 
               <button
@@ -2014,6 +2166,7 @@ const handleEditRule = (selectedRule) => {
       <p>No setup approvals found for this status.</p>
     )}
   </Panel>
+  </>
 )}
    
 

@@ -1,0 +1,28 @@
+/* OperateX — simple, accessible operations layout. No gradients or distracting animations. */
+.simple-engine { --engine-border:#e2e8f0; --engine-ink:#18263d; --engine-muted:#64748b; }
+.simple-engine .engine-return { margin:12px 0 18px; }
+.simple-engine .engine-overview { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px; }
+.simple-engine .engine-overview>div { background:var(--bs-body-bg,#fff);border:1px solid var(--engine-border);border-radius:12px;box-shadow:0 3px 12px #17233a0c;padding:16px 20px;display:flex;flex-direction:column;gap:4px; }
+.simple-engine .engine-overview strong {font-size:29px;line-height:1.15;color:var(--bs-body-color,var(--engine-ink));font-variant-numeric:tabular-nums;}
+.simple-engine .engine-overview span,.simple-engine .engine-line small {color:var(--bs-secondary-color,var(--engine-muted));font-size:12px;}
+.simple-engine .engine-steps {display:flex;gap:12px;flex-wrap:wrap;padding:8px 0 18px;color:var(--bs-secondary-color,var(--engine-muted));}
+.simple-engine .engine-steps>span {display:flex;align-items:center;gap:8px;font-size:13px;}
+.simple-engine .engine-switch {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.simple-engine .engine-switch button {background:transparent;color:inherit;border:1px solid var(--engine-border);padding:9px 14px;border-radius:9px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;}
+.simple-engine .engine-switch button.current {background:#173d68;color:#fff;border-color:#173d68;}
+.simple-engine .engine-search {display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--engine-border);border-radius:8px;max-width:260px;}
+.simple-engine .engine-search input {width:100%;min-width:0;border:0;outline:none;background:transparent;color:inherit;font-size:13px;}
+.simple-engine .engine-list {display:flex;flex-direction:column;gap:8px;}
+.simple-engine .engine-line {display:flex;gap:14px;justify-content:space-between;align-items:center;padding:14px 16px;border:1px solid var(--engine-border);border-radius:10px;background:var(--bs-body-bg,#fff);}
+.simple-engine .engine-line-main {min-width:0;display:flex;flex-direction:column;gap:5px;}
+.simple-engine .engine-line-heading {display:flex;flex-wrap:wrap;align-items:center;gap:9px;}
+.simple-engine .engine-line-heading b {font-size:14px;overflow-wrap:anywhere;}
+.simple-engine .engine-line small {display:block;overflow-wrap:anywhere;}
+.simple-engine .engine-actions {display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.simple-engine .engine-empty {padding:30px;text-align:center;color:var(--bs-secondary-color,var(--engine-muted));}
+.simple-engine .engine-foot {display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 26px;font-size:12px;color:var(--bs-secondary-color,var(--engine-muted));}
+.simple-engine .engine-foot .btn {white-space:nowrap;}
+.simple-engine .engine-error {color:#b91c1c!important;}
+.simple-engine .engine-summary {display:flex;flex-direction:column;gap:5px;}
+@media(max-width:720px){.simple-engine .engine-overview{grid-template-columns:1fr 1fr}.simple-engine .engine-line{align-items:flex-start;flex-direction:column}.simple-engine .engine-foot{align-items:flex-start;flex-direction:column}.simple-engine .engine-search{max-width:100%;width:100%}}
+@media(prefers-reduced-motion:no-preference){.simple-engine .engine-line{transition:border-color .15s ease,box-shadow .15s ease}.simple-engine .engine-line:hover{border-color:#9eb7d0;box-shadow:0 3px 10px #112c4512}}

@@ -1,0 +1,16 @@
+/* One enterprise-wide form system based on Shift Master's drawer. */
+.es-form-drawer.offcanvas { width:min(620px,100vw); max-width:100vw; background:var(--ox-surface,#fff); color:var(--ox-text,#1b2d45); border-left:1px solid #e2e9f1; box-shadow:-14px 0 44px rgba(20,35,59,.1); }
+.es-form-drawer--xl.offcanvas { width:min(760px,100vw); }
+.es-form-drawer__header.offcanvas-header { padding:21px 24px 17px; border-bottom:1px solid #e4eaf2; align-items:flex-start; background:#fff; }
+.es-form-drawer__title.offcanvas-title { font-weight:800; font-size:19px; color:#20324e; letter-spacing:-.02em; }
+.es-form-drawer__body.offcanvas-body { padding:22px 24px 28px; overflow-y:auto; flex:1; background:#fff; }
+.es-form-drawer__footer { display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 24px;background:#fff;border-top:1px solid #e4eaf2; position:sticky;bottom:0;z-index:2; }
+.es-form-drawer .form-label {font-size:11px;font-weight:750;color:#62758d;letter-spacing:.075em;text-transform:uppercase;margin-bottom:8px}
+.es-form-drawer .form-control,.es-form-drawer .form-select,.es-form-drawer .input-group-text {min-height:42px;border:1px solid #dfe7f0;background:#faf9f8;color:#263b52;border-radius:11px;font-size:13px;}
+.es-form-drawer .form-control:focus,.es-form-drawer .form-select:focus{border-color:#e75b24;box-shadow:0 0 0 3px rgba(231,91,36,.11)}
+.es-form-drawer .form-check-input:checked{background-color:#e75b24;border-color:#e75b24}
+.es-form-drawer__footer .btn-primary,.es-form-drawer .btn-primary{background:linear-gradient(135deg,#fc7a24,#e4541c);border-color:transparent;box-shadow:0 8px 20px -11px #e4541c;color:#fff}
+.es-form-drawer .btn{border-radius:11px;font-size:13px;font-weight:650;min-height:40px}
+.es-form-drawer .row{row-gap:5px}
+.es-form-drawer .table-responsive{overflow-x:auto}
+@media(max-width:640px){.es-form-drawer__header.offcanvas-header,.es-form-drawer__body.offcanvas-body,.es-form-drawer__footer{padding-left:15px;padding-right:15px}}

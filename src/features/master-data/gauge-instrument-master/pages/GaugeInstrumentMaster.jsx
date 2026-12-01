@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/GaugeInstrumentMaster/GaugeInstrumentMaster.jsx
 
@@ -17,6 +19,7 @@ import {
 
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -4392,7 +4395,7 @@ function GaugeInstrumentMaster() {
 
         <>
 
-<div className="gauge-master container-fluid">
+<div className="gauge-master container-fluid ox-master-scope">
 
             {/* =====================================================
                 TOAST
@@ -4431,28 +4434,8 @@ function GaugeInstrumentMaster() {
                 HEADER
             ===================================================== */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-                                Gauge / Instrument Master
-                            </h3>
-
-                            <small className="text-muted">
-                                Master Data / Gauge & Instrument Master
-                            </small>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Gauge / Instrument Master" subtitle="Manage gauges, instruments and calibration records">
+                <MasterActionGroup>
 
                                 <Button
                                     variant="outline-primary"
@@ -4495,15 +4478,8 @@ function GaugeInstrumentMaster() {
                                     <Plus /> Add Gauge
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* =====================================================
@@ -4582,7 +4558,7 @@ function GaugeInstrumentMaster() {
                 GAUGE MASTER FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showForm
                 }
@@ -5425,7 +5401,7 @@ function GaugeInstrumentMaster() {
                 PARAMETER CONFIG LIST
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showParameterConfig
                 }
@@ -5518,7 +5494,7 @@ function GaugeInstrumentMaster() {
                 PARAMETER FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showParameterForm
                 }
@@ -6174,7 +6150,7 @@ function GaugeInstrumentMaster() {
                 CALIBRATION CONFIG LIST
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCalibrationConfig
                 }
@@ -6267,7 +6243,7 @@ function GaugeInstrumentMaster() {
                 CALIBRATION FORM
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCalibrationForm
                 }
@@ -6813,7 +6789,7 @@ function GaugeInstrumentMaster() {
                 RUNTIME
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRuntime
                 }
@@ -6875,7 +6851,7 @@ function GaugeInstrumentMaster() {
                 EXECUTE
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showExecute
                 }
@@ -8109,7 +8085,7 @@ function GaugeInstrumentMaster() {
                 REPORT
             ===================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showReport
                 }

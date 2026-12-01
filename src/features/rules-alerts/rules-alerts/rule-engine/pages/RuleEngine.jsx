@@ -1,0 +1,24 @@
+import React, {useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
+import {Bell, ShieldAlert, Send, Plus, Settings2, History, Search, RefreshCw} from 'lucide-react';
+import GuidedRuleWizard from '../../GuidedRuleWizard';
+import {Head, Panel, Grid, Notice, QueryError, Loading, Locked, Status, Button, Dialog, JsonView, useRA, useRows, arr, stamp} from '../../_shared/RulesAlertsUI';
+import RuleEngineAdvanced from './RuleEngineAdvanced';
+import '../../_shared/EngineSimple.css';
+export default function RuleEngine(){
+ const ctx=useRA('RULE_ENGINE'), {api,has}=ctx, qc=useQueryClient();
+ const [search,setSearch]=useState(''),[wizard,setWizard]=useState(false),[advanced,setAdvanced]=useState(false),[detail,setDetail]=useState(null),[notice,setNotice]=useState(null),[page,setPage]=useState('rules');
+ const q=useRows(['rule','config',0],()=>api.rule.config({limit:200,offset:0}),has('READ')&&!advanced);
+ const history=useRows(['rule','history',0],()=>api.rule.runtime({limit:100,offset:0}),has('READ')&&page==='history'&&!advanced);
+ const list=arr(q.data).filter(x=>[x.rule_code,x.rule_name,x.source_module,x.event_type].some(y=>String(y||'').toLowerCase().includes(search.toLowerCase())));
+ const active=arr(q.data).filter(x=>x.is_active); const moduleCount=new Set(active.map(x=>x.source_module)).size;
+ if(advanced)return <div className="simple-engine"><div className="engine-return"><Button variant="outline-secondary" onClick={()=>setAdvanced(false)}>← Back to simple view</Button></div><RuleEngineAdvanced/></div>;
+ return <div className="ra-page simple-engine"><Head title="Monitoring Rules" subtitle="Review monitoring conditions and their configured responses" actions={<><Button variant="outline-secondary" onClick={()=>qc.invalidateQueries({queryKey:['rules-alerts','rule']})}><RefreshCw size={15}/> Refresh</Button>{has('WRITE')&&<Button onClick={()=>setWizard(true)}><Plus size={15}/> Add rule</Button>}</>}/><Locked ctx={ctx}/>{has('READ')&&<><Notice message={notice} close={()=>setNotice(null)}/>
+ <div className="engine-overview"><div><strong>{active.length}</strong><span>Active rules</span></div><div><strong>{moduleCount}</strong><span>Condition sources</span></div><div><strong>{arr(q.data).length-active.length}</strong><span>Retired versions</span></div></div>
+ <div className="engine-steps"><span><Settings2 size={15}/> 1. Choose condition</span><span><ShieldAlert size={15}/> 2. Set limit</span><span><Bell size={15}/> 3. Set response</span></div>
+ <div className="engine-switch"><button className={page==='rules'?'current':''} onClick={()=>setPage('rules')}>Configured rules</button><button className={page==='history'?'current':''} onClick={()=>setPage('history')}><History size={15}/> History</button></div>
+ {page==='rules'?<Panel title="Rules" extra={<label className="engine-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search rules or source"/></label>}><QueryError query={q}/><Loading query={q}/>{!q.isLoading&&list.length===0&&<div className="engine-empty">No matching rules. {has('WRITE')?'Select Add rule to configure the first one.':''}</div>}<div className="engine-list">{list.map(x=><div className="engine-line" key={x.rule_id}><div className="engine-line-main"><div className="engine-line-heading"><b>{x.rule_name||x.rule_code}</b><Status value={x.is_active?'ACTIVE':'INACTIVE'}/></div><small>{x.source_module} · {x.event_type} · Version {x.version_no}</small></div><Button variant="outline-primary" size="sm" onClick={async()=>{try{setDetail(await api.rule.detail(x.rule_id));}catch(e){setNotice({type:'danger',text:e.message})}}}>View rule</Button></div>)}</div></Panel>:<Panel title="Evaluation history"><QueryError query={history}/><Loading query={history}/><div className="engine-list">{arr(history.data).map((x,i)=><div className="engine-line" key={x.execution_id||i}><div><b>{x.source_module}</b><small>{x.source_event_key} · {stamp(x.evaluated_at)}</small></div><Status value={x.evaluation_result}/></div>)}{!history.isLoading&&arr(history.data).length===0&&<div className="engine-empty">No evaluation history yet</div>}</div></Panel>}
+ <div className="engine-foot"><span>Rule actions remain separate: Alert records an issue, Notification queues a message, and Interlock records a software BLOCK.</span>{has('WRITE')&&<Button variant="link" onClick={()=>setAdvanced(true)}>Advanced settings</Button>}</div></>}
+ <GuidedRuleWizard open={wizard} onClose={()=>{setWizard(false);qc.invalidateQueries({queryKey:['rules-alerts','rule']})}}/>
+ <Dialog title="Rule details" show={!!detail} onHide={()=>setDetail(null)}><div className="engine-summary"><b>{detail?.rule_name}</b><small>{detail?.source_module} · {detail?.event_type}</small><p>Condition and actions are shown below exactly as stored for this rule version.</p></div><JsonView data={detail}/></Dialog></div>;
+}

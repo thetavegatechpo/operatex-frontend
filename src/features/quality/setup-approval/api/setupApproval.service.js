@@ -49,6 +49,9 @@ export const setupApprovalService = {
   deleteRule: (id) =>
     remove(`/config/${encodeURIComponent(id)}`),
 
+  // Approver roles from active company-scoped user-role memberships
+  roles: () => get("/roles"),
+
   // Approval workflows
   workflows: (includeInactive = true) =>
     get("/workflow", { includeInactive }),
@@ -59,7 +62,9 @@ export const setupApprovalService = {
   deleteWorkflow: (id) =>
     remove(`/workflow/${encodeURIComponent(id)}`),
 
-  // Setup templates
+  // Setup templates: company-scoped catalog, including unassigned SETUP templates
+  templates: () => get("/template"),
+
   createTemplate: (body) =>
     post("/template", body),
 
@@ -84,6 +89,10 @@ export const setupApprovalService = {
       `/template/${encodeURIComponent(templateId)}/step/` +
         encodeURIComponent(stepId)
     ),
+
+  // Server-evaluated Setup Quality clearance (not an interlock release)
+  readiness: (setupExecutionId) =>
+    get(`/setup/${encodeURIComponent(setupExecutionId)}/readiness`),
 
   // Setup inspection
   createActivityExecution: (body) =>

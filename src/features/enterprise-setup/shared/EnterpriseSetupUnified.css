@@ -1,0 +1,45 @@
+/* Enterprise Setup - consolidated Shift Master-style design. Imported after legacy CSS. */
+.es-enterprise-page,.opx-module-page {
+  --k-brand:var(--ox-brand,#e2561f);--k-grad:var(--ox-brand-grad-btn,linear-gradient(135deg,#f58a2b,#e2561f 55%,#d33f18));
+  --k-bg:var(--ox-surface-2,#f3f6fb);--k-card:var(--ox-surface,#fff);--k-soft:var(--ox-surface-3,#f1eeea);
+  --k-text:var(--ox-text,#1c2430);--k-text2:var(--ox-text-2,#4a5666);--k-mute:var(--ox-muted,#7a8696);
+  --k-line:var(--ox-border,#e2e8f0);--k-ease:var(--ox-ease,cubic-bezier(.22,1,.36,1));
+  max-width:1560px;margin:0 auto;padding:6px 4px 40px;background:transparent;
+}
+.app-content .container-fluid.es-enterprise-page .kit-head h1,.es-enterprise-page .kit-head h1,.opx-module-page .kit-head h1{font-size:30px!important;line-height:1.25;font-weight:800!important;letter-spacing:-.03em;color:var(--k-text)!important;margin:0}
+.es-enterprise-page .kit-head,.opx-module-page .kit-head{margin-bottom:22px}
+.es-enterprise-page .kit-head p,.opx-module-page .kit-head p{font-size:13.5px;color:var(--k-mute);margin:4px 0 0}
+.es-enterprise-page .kit-head .kit-btn{border-radius:12px!important;height:40px;min-height:40px;padding:0 16px;background:transparent;color:var(--k-text2);border:1px solid var(--k-line)}
+.es-enterprise-page .kit-head .kit-btn--solid{background:var(--k-grad)!important;color:white!important;border:0!important;box-shadow:0 10px 24px -10px rgba(226,86,31,.7)!important}
+.es-enterprise-page .kit-head .kit-btn:hover{transform:translateY(-2px)}
+.es-enterprise-page .es-tablebar{background:var(--k-card);border:1px solid var(--k-line);border-bottom:0;padding:16px 20px;margin:0;border-radius:20px 20px 0 0}
+.es-enterprise-page .es-tablebar+.card,.es-enterprise-page .es-tablebar+.table-responsive{border-radius:0 0 20px 20px!important;margin:0!important}
+.es-enterprise-page .es-tablebar+.card>.card-body{padding:0!important}
+.es-enterprise-page .card,.app-content .container-fluid.es-enterprise-page>.card{border:1px solid var(--k-line)!important;background:var(--k-card);box-shadow:none!important;border-radius:20px!important}
+.es-enterprise-page .table-responsive{background:var(--k-card);border:0!important;border-radius:0 0 20px 20px!important;overflow-x:auto}
+.es-enterprise-page .table{--bs-table-striped-bg:transparent!important;--bs-table-bg:transparent!important;margin:0;color:var(--k-text)}
+.app-content .container-fluid.es-enterprise-page .table thead th,.es-enterprise-page .table thead th{background:var(--k-card)!important;color:var(--k-mute)!important;letter-spacing:.1em!important;text-transform:uppercase!important;font-size:10.5px!important;font-weight:700!important;padding:13px 16px!important;border-bottom:1px solid var(--k-line)!important}
+.app-content .container-fluid.es-enterprise-page .table tbody td,.es-enterprise-page .table tbody td{padding:14px 16px!important;border-color:var(--k-line)!important;background:transparent}
+.es-enterprise-page .table tbody tr:hover{background:var(--k-bg)!important}
+.es-enterprise-page .table-dark{--bs-table-bg:transparent!important;--bs-table-color:var(--k-mute)!important;--bs-table-border-color:var(--k-line)!important}
+.es-enterprise-page .btn-primary{background:var(--k-grad)!important;border-color:transparent!important}
+.es-enterprise-page .btn{border-radius:10px!important}
+.es-enterprise-page .form-control,.es-enterprise-page .form-select{border-radius:12px!important}
+.es-enterprise-page .es-search{background:var(--k-bg);border:1px solid var(--k-line)}
+.es-enterprise-page .es-search:focus-within{border-color:var(--k-brand)}
+.es-enterprise-page .badge{border-radius:999px}
+.es-enterprise-page .card-body{min-height:0!important}
+.opx-module-page .opx-module-card{border:1px solid var(--k-line)!important;border-radius:20px!important;background:var(--k-card)!important;box-shadow:none!important}
+.opx-module-page .opx-module-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(28,36,48,.3)!important}
+@media(max-width:720px){.es-enterprise-page .kit-head__actions{width:100%}.es-enterprise-page .es-tablebar{padding:12px}.es-enterprise-page .es-search{width:100%}.es-enterprise-page .kit-head h1{font-size:25px!important}}
+/* Configuration hub: compact, action-first like the Shift Master configuration. */
+.es-config-items{display:grid;gap:10px}
+.es-config-item{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid #e3eaf1;border-radius:14px;padding:15px;text-align:left;color:#20334c;cursor:pointer;transition:border-color .2s,background .2s}
+.es-config-item:hover{border-color:#ed8c60;background:#fff9f5}
+.es-config-item__icon{display:grid;place-items:center;border-radius:11px;background:#fff0e8;color:#e65821;font-weight:800;width:36px;height:36px;flex:none}
+.es-config-item strong,.es-config-item small{display:block}.es-config-item strong{font-size:14px}.es-config-item small{font-size:12px;color:#8190a3;margin-top:3px}.es-config-item__arrow{margin-left:auto;font-size:25px;color:#9eacba}
+.es-enterprise-page>.es-search{margin-bottom:15px}
+.es-enterprise-page .card:has(> .card-body > .btn){border:0!important;background:transparent!important;margin-bottom:12px!important}
+.es-enterprise-page .card:has(> .card-body > .btn)>.card-body{padding:5px 0!important}
+.es-enterprise-page .card:has(> .card-body > .btn) .btn{background:#f5f1ed;border:0;color:#61748d;border-radius:10px;box-shadow:none}
+.es-enterprise-page .card:has(> .card-body > .btn) .btn-primary{background:#fff!important;color:#263750!important;box-shadow:0 3px 12px rgba(30,45,69,.1)!important}

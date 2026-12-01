@@ -1,4 +1,11 @@
+import EnterpriseModal from "../../shared/EnterpriseModal.jsx";
+import EnterpriseConfigHub from "../../shared/EnterpriseConfigHub.jsx";
+import { PageHead, Btn } from "../../shared/ui/Kit.jsx";
+import { Plus as EsPlus } from "react-bootstrap-icons";
+/* eslint-disable no-unused-vars */
 import "../../EnterpriseSetupClean.css";
+import "../../EnterpriseSetupPro.css";
+import EsSearch from "../../shared/EsSearch.jsx";
 import { getWorkspaceContext,getSelectedLocation } from "../../company-master/api/workspaceContext.js";
 
 import Table from '../../../../shared/components/SmartTable.jsx';
@@ -22,7 +29,6 @@ import {
 
     Col,
 
-    Modal,
 
     Form,
 
@@ -58,7 +64,10 @@ import {
 } from "react-bootstrap-icons";
 
 import "./LineMaster.css";
+import "../../shared/EnterpriseSetupUnified.css";
 
+
+const Modal = EnterpriseModal;
 
 function LineMaster() {
     const [workspaceDefault,setWorkspaceDefault]=useState(null);
@@ -870,7 +879,7 @@ const filteredShops = shops.filter(
 
         <>
 
-<div className="line-master container-fluid">
+<div className="line-master container-fluid master-page es-enterprise-page">
                         {/* ========================================= */}
             {/* Toast */}
             {/* ========================================= */}
@@ -893,69 +902,11 @@ const filteredShops = shops.filter(
             {/* Page Header */}
             {/* ========================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-
-                                Line Master
-
-                            </h3>
-
-                            <small className="text-muted">
-
-                                Enterprise Setup /
-
-                                Line Master
-
-                            </small>
-
-                        </Col>
-
-                       <Col xs="auto">
-
-    <div className="d-flex gap-2">
-
-        <Button
-            variant="primary"
-            onClick={openAddForm}
-        >
-            <Plus size={16} />
-            {" "}
-            Add Line
-        </Button>
-
-        <Button
-            variant="success"
-            onClick={() => navigate("/station-master")}
-        >
-             
-            {" "}
-            Station Master
-        </Button>
-
-    </div>
-
-    {/* <Button
-        variant="warning"
-        className="ms-2"
-        onClick={openConfig}
-    >
-        Config
-    </Button> */}
-
-</Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <PageHead crumb="Enterprise Setup" title="Line Master" subtitle="Maintain production lines and their plant and shop assignments.">
+                
+                <Btn onClick={() => navigate("/station-master")}>Station Master</Btn>
+                <Btn variant="solid" icon={<EsPlus size={17} />} onClick={openAddForm}>Add Line</Btn>
+            </PageHead>
 <Modal
 
     show={showConfig}
@@ -1243,91 +1194,7 @@ const filteredShops = shops.filter(
             {/* Search Toolbar */}
             {/* ========================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="g-3">
-
-                        <Col md={5}>
-
-                            <InputGroup>
-
-                                <InputGroup.Text>
-
-                                    <Search />
-
-                                </InputGroup.Text>
-
-                                <FormControl
-
-                                    placeholder="Search Line..."
-
-                                    value={searchText}
-
-                                    onChange={(e)=>
-
-                                        setSearchText(
-
-                                            e.target.value
-
-                                        )
-
-                                    }
-
-                                />
-
-                            </InputGroup>
-
-                        </Col>
-
-                        
-
-                        <Col
-
-                            md={5}
-
-                            className="text-md-end"
-
-                        >
-
-                            <Button
-
-                                variant="outline-secondary"
-
-                                className="me-2"
-
-                                onClick={loadLines}
-
-                            >
-
-                                Refresh
-
-                            </Button>
-
-                            <Button
-
-                                variant="outline-success"
-
-                                className="me-2"
-
-                                onClick={exportData}
-
-                            >
-
-                                <Download />
-
-                            </Button>
-
-                           
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+            <EsSearch value={searchText} onChange={setSearchText} placeholder="Search line..." />
 
             {/* ========================================= */}
             {/* Line Table */}

@@ -1,7 +1,5 @@
-import useLiveRefresh from '../../../../shared/operations/useLiveRefresh.js';
-import LiveSync from '../../../../shared/operations/LiveSync.jsx';
-import OperationsLaunch from '../../../../shared/operations/OperationsLaunch.jsx';
-import PlanningBoard from '../../../../shared/operations/PlanningBoard.jsx';
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/ProductionOrder/ProductionOrder.jsx
 
@@ -105,250 +103,7 @@ const QUERY_KEYS = {
 // ==========================================================
 
 const PAGE_STYLE = `
-
-.production-order-page,
-.production-order-page *,
-.po-production-modal,
-.po-production-modal * {
-    font-family:
-        "Montserrat",
-        "Segoe UI",
-        Arial,
-        sans-serif;
-}
-
-
-/* ======================================================
-   HEADER
-====================================================== */
-
-.production-order-page .po-header-card {
-    position: relative;
-
-    border: 0 !important;
-
-    border-radius: 12px;
-
-    overflow: hidden;
-
-    background: #ffffff;
-
-    box-shadow:
-        0 5px 18px
-        rgba(20, 36, 80, 0.07);
-}
-
-
-.production-order-page .po-header-card::before {
-    content: "";
-
-    position: absolute;
-
-    left: 0;
-    top: 0;
-    bottom: 0;
-
-    width: 4px;
-
-    background:
-        linear-gradient(
-            180deg,
-            #7057ff,
-            #22c7d6
-        );
-}
-
-
-.production-order-page .po-header-card .card-body {
-    padding:
-        22px
-        24px;
-}
-
-
-.production-order-page .po-title {
-    margin: 0;
-
-    color: #151d35;
-
-    font-size: 26px;
-
-    font-weight: 700;
-}
-
-
-.production-order-page .po-breadcrumb {
-    margin-top: 6px;
-
-    color: #7a8094;
-
-    font-size: 12px;
-
-    font-weight: 500;
-}
-
-
-.production-order-page .po-header-buttons {
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-
-    flex-wrap: wrap;
-
-    justify-content: flex-end;
-}
-
-
-.production-order-page .po-header-buttons .btn {
-    min-height: 39px;
-
-    border-radius: 7px;
-
-    padding:
-        7px
-        15px;
-
-    font-size: 12px;
-
-    font-weight: 600;
-}
-
-
-.production-order-page .btn-primary {
-    background: #314965;
-
-    border-color: #314965;
-}
-
-
-.production-order-page .btn-primary:hover {
-    background: #5747e7;
-
-    border-color: #5747e7;
-}
-
-
-.production-order-page .btn-outline-primary {
-    color: #314965;
-
-    border-color: #7869ff;
-}
-
-
-.production-order-page .btn-outline-primary:hover {
-    color: #ffffff;
-
-    background: #314965;
-
-    border-color: #314965;
-}
-
-
-/* ======================================================
-   TOOLBAR
-====================================================== */
-
-.production-order-page .po-toolbar-wrapper {
-    position: relative;
-
-    border-radius: 12px;
-
-    overflow: hidden;
-}
-
-
-.production-order-page .po-toolbar-wrapper::before {
-    content: "";
-
-    position: absolute;
-
-    z-index: 2;
-
-    left: 0;
-    top: 0;
-    bottom: 0;
-
-    width: 4px;
-
-    background:
-        linear-gradient(
-            180deg,
-            #7057ff,
-            #22c7d6
-        );
-}
-
-
-/* ======================================================
-   TABLE
-====================================================== */
-
-.production-order-page .po-table-shell {
-    margin-top: 22px;
-
-    border-radius: 12px;
-
-    overflow: hidden;
-
-    box-shadow:
-        0 4px 15px
-        rgba(26, 35, 70, 0.06);
-}
-
-
-.production-order-page table {
-    margin-bottom: 0 !important;
-
-    font-size: 12px;
-}
-
-
-.production-order-page table thead th {
-    padding:
-        13px
-        11px !important;
-
-    vertical-align: middle;
-
-    white-space: nowrap;
-
-    color: #ffffff !important;
-
-    background: #242d4d !important;
-
-    border-color: #242d4d !important;
-
-    font-size: 11px;
-
-    font-weight: 700;
-
-    text-transform: uppercase;
-}
-
-
-.production-order-page table tbody td {
-    padding:
-        11px
-        11px !important;
-
-    vertical-align: middle;
-
-    color: #20263a;
-
-    border-color: #edf0f4;
-
-    font-size: 12px;
-}
-
-
-.production-order-page table tbody tr:hover td {
-    background: #fbfbff;
-}
-
-
-.production-order-page .po-order-no {
+.production-order-page .po-order-no{
     color: #3e48a8;
 
     font-weight: 600;
@@ -356,104 +111,7 @@ const PAGE_STYLE = `
     white-space: nowrap;
 }
 
-
-/* ======================================================
-   MODAL
-====================================================== */
-
-.po-production-modal .modal-content {
-    border: 0;
-
-    border-radius: 13px;
-
-    overflow: hidden;
-
-    box-shadow:
-        0 15px 48px
-        rgba(20, 29, 60, 0.20);
-}
-
-
-.po-production-modal .modal-header {
-    padding:
-        17px
-        20px;
-
-    border-bottom:
-        1px solid #e9ecf2;
-}
-
-
-.po-production-modal .modal-title {
-    color: #1e253b;
-
-    font-size: 17px;
-
-    font-weight: 700;
-}
-
-
-.po-production-modal .modal-body {
-    max-height: 72vh;
-
-    overflow-y: auto;
-
-    padding:
-        20px;
-}
-
-
-.po-production-modal .modal-footer {
-    padding:
-        13px
-        20px;
-
-    border-top:
-        1px solid #e9ecf2;
-}
-
-
-.po-production-modal .form-label {
-    margin-bottom: 6px;
-
-    color: #4a5064;
-
-    font-size: 11px;
-
-    font-weight: 600;
-}
-
-
-.po-production-modal .form-control,
-.po-production-modal .form-select {
-    min-height: 39px;
-
-    border-radius: 7px;
-
-    border-color: #dce0e8;
-
-    color: #252b3d;
-
-    font-size: 12px;
-}
-
-
-.po-production-modal .form-control:focus,
-.po-production-modal .form-select:focus {
-    border-color: #7869ff;
-
-    box-shadow:
-        0 0 0 0.15rem
-        rgba(101, 85, 245, 0.10);
-}
-
-
-.po-production-modal textarea.form-control {
-    min-height: auto;
-}
-
-
-.po-production-modal .po-section-title {
+.po-production-modal .po-section-title{
     margin-bottom: 13px;
 
     color: #252d4c;
@@ -463,8 +121,7 @@ const PAGE_STYLE = `
     font-weight: 700;
 }
 
-
-.po-production-modal .po-divider {
+.po-production-modal .po-divider{
     height: 1px;
 
     margin:
@@ -475,8 +132,7 @@ const PAGE_STYLE = `
     background: #edf0f5;
 }
 
-
-.po-production-modal .po-item-card {
+.po-production-modal .po-item-card{
     border:
         1px solid #e5e8ef !important;
 
@@ -485,13 +141,11 @@ const PAGE_STYLE = `
     background: #fbfcff;
 }
 
-
-.po-production-modal .po-item-card .card-body {
+.po-production-modal .po-item-card .card-body{
     padding: 14px;
 }
 
-
-.po-production-modal .po-info {
+.po-production-modal .po-info{
     padding:
         11px
         13px;
@@ -508,8 +162,7 @@ const PAGE_STYLE = `
     font-size: 11px;
 }
 
-
-.po-production-modal .po-runtime-banner {
+.po-production-modal .po-runtime-banner{
     margin-bottom: 15px;
 
     padding:
@@ -530,8 +183,7 @@ const PAGE_STYLE = `
     font-weight: 500;
 }
 
-
-.production-order-page .po-toast {
+.production-order-page .po-toast{
     min-width: 320px;
 
     border: 0;
@@ -540,15 +192,7 @@ const PAGE_STYLE = `
 }
 
 
-@media (max-width: 768px) {
 
-    .production-order-page .po-header-buttons {
-        margin-top: 12px;
-
-        justify-content: flex-start;
-    }
-
-}
 `;
 
 
@@ -3699,14 +3343,13 @@ function ProductionOrder() {
     // RENDER
     // ======================================================
 
-    const visualLiveStatus=useLiveRefresh(showRuntime,async()=>{const response=await ordersQuery.refetch();if(response.error)throw response.error;});
     return (
 
-        <> <OperationsLaunch onRuntime={openRuntime}/><>
+        <>
 
 <div
             className=
-                "production-order-page container-fluid"
+                "production-order-page container-fluid ox-master-scope"
         >
 
             <style>
@@ -3756,46 +3399,10 @@ function ProductionOrder() {
             {/* HEADER */}
             {/* ================================================= */}
 
-            <Card
-                className=
-                    "po-header-card mb-4"
-            >
+            <PageHead crumb="PLANNING" title="Production Order" subtitle="Create production orders, manage order items and customers">
+                <MasterActionGroup>
 
-                <Card.Body>
-
-                    <Row
-                        className=
-                            "align-items-center g-3"
-                    >
-
-                        <Col>
-
-                            <h2
-                                className=
-                                    "po-title"
-                            >
-                                Production Order
-                            </h2>
-
-
-                            <div
-                                className=
-                                    "po-breadcrumb"
-                            >
-                                Planning / Production Order
-                            </div>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div
-                                className=
-                                    "po-header-buttons"
-                            >
-
-                                {/* CUSTOMER MASTER */}
+                                
 
                                 <Button
                                     variant=
@@ -3808,7 +3415,7 @@ function ProductionOrder() {
                                 >
 
                                     <PeopleFill
-                                        className="me-2"
+                                        
                                     />
 
                                     Customer Master
@@ -3816,7 +3423,7 @@ function ProductionOrder() {
                                 </Button>
 
 
-                                {/* ORDER ITEMS MOVED HERE */}
+                                
 
                                 <Button
                                     variant=
@@ -3827,7 +3434,7 @@ function ProductionOrder() {
                                 >
 
                                     <ListUl
-                                        className="me-2"
+                                        
                                     />
 
                                     Order Items
@@ -3835,7 +3442,7 @@ function ProductionOrder() {
                                 </Button>
 
 
-                                {/* ADD ORDER */}
+                                
 
                                 <Button
                                     variant=
@@ -3846,22 +3453,15 @@ function ProductionOrder() {
                                 >
 
                                     <Plus
-                                        className="me-1"
+                                        
                                     />
 
                                     Add Production Order
 
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* ================================================= */}
@@ -3875,12 +3475,7 @@ function ProductionOrder() {
                  REPORT REMOVED
             ================================================= */}
 
-            <div
-                className=
-                    "po-toolbar-wrapper"
-            >
-
-                <SearchToolbar
+            <SearchToolbar
 
                     searchText={
                         searchText
@@ -3916,10 +3511,10 @@ function ProductionOrder() {
 
                     placeholder=
                         "Search Order No, Customer, Type..."
-
-                />
-
-            </div>
+                statusValues={[...new Set(orders.map(order => order.status).filter(Boolean))]}
+                showExecute
+                showRuntime
+            />
 
 
             {/* ================================================= */}
@@ -3928,8 +3523,7 @@ function ProductionOrder() {
             ================================================= */}
 
             <div
-                className=
-                    "po-table-shell"
+                className="ox-plan-block"
             >
 
                 <DataTable
@@ -3997,8 +3591,7 @@ function ProductionOrder() {
                 backdrop="static"
                 centered
                 size="xl"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer po-production-modal"
             >
 
                 <Modal.Header
@@ -4757,8 +4350,7 @@ function ProductionOrder() {
                 }
                 centered
                 size="xl"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer ox-plan-wide po-production-modal"
             >
 
                 <Modal.Header
@@ -4871,8 +4463,7 @@ function ProductionOrder() {
                 backdrop="static"
                 centered
                 size="lg"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer po-production-modal"
             >
 
                 <Modal.Header
@@ -5176,8 +4767,7 @@ function ProductionOrder() {
                 }
                 centered
                 size="xl"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer ox-plan-wide po-production-modal"
             >
 
                 <Modal.Header
@@ -5393,8 +4983,7 @@ function ProductionOrder() {
                 backdrop="static"
                 centered
                 size="lg"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer po-production-modal"
             >
 
                 <Modal.Header
@@ -5683,8 +5272,7 @@ function ProductionOrder() {
                 backdrop="static"
                 centered
                 size="lg"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer po-production-modal"
             >
 
                 <Modal.Header
@@ -6006,8 +5594,7 @@ function ProductionOrder() {
                 }
                 centered
                 size="xl"
-                className=
-                    "po-production-modal"
+                className="master-data-drawer ox-plan-wide po-production-modal"
             >
 
                 <Modal.Header
@@ -6028,7 +5615,7 @@ function ProductionOrder() {
                 </Modal.Header>
 
 
-                <Modal.Body><LiveSync status={visualLiveStatus}/><PlanningBoard records={orders} title="Order lifecycle studio"/>
+                <Modal.Body>
 
                     <div
                         className=
@@ -6090,7 +5677,7 @@ function ProductionOrder() {
             </Modal>
 
         </div>
-</></>
+</>
     );
 }
 

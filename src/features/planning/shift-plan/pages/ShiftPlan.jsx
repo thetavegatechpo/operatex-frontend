@@ -1,9 +1,8 @@
-import useLiveRefresh from '../../../../shared/operations/useLiveRefresh.js';
-import LiveSync from '../../../../shared/operations/LiveSync.jsx';
-import OperationsLaunch from '../../../../shared/operations/OperationsLaunch.jsx';
-import ReportLens from '../../../../shared/operations/ReportLens.jsx';
-import EventJourney from '../../../../shared/operations/EventJourney.jsx';
-import PlanningBoard from '../../../../shared/operations/PlanningBoard.jsx';
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
+import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
+import "../../../../shared/components/PlanningModule.css";
+import { Plus as PlusIcon } from 'lucide-react';
 
 import Table from '../../../../shared/components/SmartTable.jsx';
 import React, {
@@ -35,466 +34,7 @@ import productionPlanService from "../../production-plan/api/productionPlan.serv
 ============================================================ */
 
 const styles = `
-
-.shift-plan-page {
-    width: 100%;
-    padding: 24px 28px;
-    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
-}
-
-/* ============================================================
-   HEADER
-============================================================ */
-
-.sp-header {
-    background: #ffffff;
-    border-radius: 15px;
-    border: 1px solid #ececf4;
-    box-shadow: 0 5px 20px rgba(24, 29, 52, 0.06);
-    padding: 23px 25px;
-    margin-bottom: 26px;
-    position: relative;
-    overflow: hidden;
-}
-
-.sp-header::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    background: linear-gradient(
-        180deg,
-        #314965,
-        #17c7d9
-    );
-}
-
-.sp-header-title {
-    margin: 0;
-    color: #171f3c;
-    font-size: 22px;
-    font-weight: 800;
-}
-
-.sp-breadcrumb {
-    margin-top: 5px;
-    color: #7d849e;
-    font-size: 13px;
-}
-
-.sp-header-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.sp-outline-button {
-    height: 42px !important;
-    padding: 0 17px !important;
-
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 7px;
-
-    background: #ffffff !important;
-    border: 1px solid #314965 !important;
-    color: #314965 !important;
-
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-
-    box-shadow: none !important;
-}
-
-.sp-outline-button:hover,
-.sp-outline-button:focus,
-.sp-outline-button:active {
-    background: #f6f8fa !important;
-    color: #314965 !important;
-    border-color: #314965 !important;
-}
-
-.sp-add-button {
-    height: 42px !important;
-    padding: 0 18px !important;
-
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px;
-
-    color: #ffffff !important;
-
-    border:
-        1px solid
-        #314965 !important;
-
-    background:
-        linear-gradient(
-            135deg,
-            #314965,
-            #314965
-        ) !important;
-
-    border-radius:
-        8px !important;
-
-    font-size:
-        13px !important;
-
-    font-weight:
-        700 !important;
-
-    box-shadow:
-        0 6px 16px
-        rgba(
-            103,
-            87,
-            245,
-            0.20
-        ) !important;
-}
-
-
-/* ============================================================
-   TOOLBAR
-============================================================ */
-
-.sp-toolbar {
-    background: #ffffff;
-
-    border:
-        1px solid
-        #ececf4;
-
-    box-shadow:
-        0 5px 18px
-        rgba(
-            24,
-            29,
-            52,
-            0.05
-        );
-
-    border-radius:
-        14px;
-
-    margin-bottom:
-        27px;
-
-    padding:
-        20px 22px;
-
-    position:
-        relative;
-
-    overflow:
-        hidden;
-}
-
-.sp-toolbar::before {
-    content: "";
-
-    position:
-        absolute;
-
-    left:
-        0;
-
-    top:
-        0;
-
-    bottom:
-        0;
-
-    width:
-        4px;
-
-    background:
-        linear-gradient(
-            180deg,
-            #314965,
-            #14c7d8
-        );
-}
-
-.sp-search-wrapper {
-    display:
-        flex;
-
-    width:
-        100%;
-}
-
-.sp-search-icon {
-    width:
-        48px;
-
-    min-width:
-        48px;
-
-    height:
-        47px;
-
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    justify-content:
-        center;
-
-    border:
-        1px solid
-        #dfe2ed;
-
-    border-right:
-        0;
-
-    border-radius:
-        9px 0 0 9px;
-
-    background:
-        #f8f9fc;
-
-    color:
-        #8b92aa;
-
-    font-size:
-        18px;
-}
-
-.sp-search-input {
-    height:
-        47px;
-
-    border-radius:
-        0 9px 9px 0 !important;
-
-    border-color:
-        #dfe2ed !important;
-
-    box-shadow:
-        none !important;
-}
-
-.sp-filter {
-    height:
-        47px;
-
-    border-radius:
-        9px;
-
-    border-color:
-        #dfe2ed;
-
-    font-size:
-        13px;
-}
-
-.sp-toolbar-actions {
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    justify-content:
-        flex-end;
-
-    gap:
-        9px;
-}
-
-.sp-tool-button {
-    width:
-        47px !important;
-
-    height:
-        45px !important;
-
-    padding:
-        0 !important;
-
-    display:
-        inline-flex !important;
-
-    align-items:
-        center !important;
-
-    justify-content:
-        center !important;
-
-    background:
-        #ffffff !important;
-
-    border-radius:
-        9px !important;
-
-    font-size:
-        16px !important;
-
-    font-weight:
-        800 !important;
-
-    box-shadow:
-        none !important;
-}
-
-.sp-refresh-button {
-    border:
-        1px solid
-        #dfe3ec !important;
-
-    color:
-        #7e879b !important;
-}
-
-.sp-refresh-button:hover {
-    background:
-        #f7f8fa !important;
-
-    color:
-        #626b7d !important;
-}
-
-.sp-execute-button {
-    border:
-        1px solid
-        #21a66b !important;
-
-    color:
-        #15935b !important;
-}
-
-.sp-execute-button:hover {
-    background:
-        #f1fbf6 !important;
-
-    color:
-        #12814f !important;
-}
-
-.sp-runtime-button {
-    border:
-        1px solid
-        #f0ae13 !important;
-
-    color:
-        #eba800 !important;
-}
-
-.sp-runtime-button:hover {
-    background:
-        #fffaf0 !important;
-
-    color:
-        #d59700 !important;
-}
-
-.sp-report-button {
-    border:
-        1px solid
-        #765fff !important;
-
-    color:
-        #6856f6 !important;
-}
-
-.sp-report-button:hover {
-    background:
-        #f6f8fa !important;
-
-    color:
-        #5a48ea !important;
-}
-
-
-/* ============================================================
-   TABLE
-============================================================ */
-
-.sp-table-card {
-    background:
-        #ffffff;
-
-    border-radius:
-        14px;
-
-    overflow:
-        hidden;
-
-    box-shadow:
-        0 6px 22px
-        rgba(
-            24,
-            29,
-            52,
-            0.05
-        );
-}
-
-.sp-table {
-    margin:
-        0;
-}
-
-.sp-table thead th {
-    background:
-        #25325a;
-
-    color:
-        #ffffff;
-
-    border:
-        0;
-
-    padding:
-        15px 13px;
-
-    font-size:
-        12px;
-
-    font-weight:
-        800;
-
-    vertical-align:
-        middle;
-
-    white-space:
-        nowrap;
-}
-
-.sp-table tbody td {
-    padding:
-        13px;
-
-    border-color:
-        #edf0f5;
-
-    color:
-        #31384d;
-
-    font-size:
-        13px;
-
-    vertical-align:
-        middle;
-}
-
-.sp-table tbody tr:hover {
-    background:
-        #fafaff;
-}
-
-.sp-rule-code {
+.sp-rule-code{
     color:
         #344cc5;
 
@@ -502,7 +42,7 @@ const styles = `
         700;
 }
 
-.sp-empty {
+.sp-empty{
     text-align:
         center;
 
@@ -513,63 +53,7 @@ const styles = `
         #8b92a7 !important;
 }
 
-
-/* ============================================================
-   ACTIONS
-============================================================ */
-
-.sp-action-button {
-    width:
-        37px !important;
-
-    height:
-        37px !important;
-
-    padding:
-        0 !important;
-
-    display:
-        inline-flex !important;
-
-    align-items:
-        center !important;
-
-    justify-content:
-        center !important;
-
-    background:
-        #ffffff !important;
-
-    border-radius:
-        8px !important;
-
-    box-shadow:
-        none !important;
-}
-
-.sp-edit-button {
-    border:
-        1px solid
-        #c65b30 !important;
-
-    color:
-        #314965 !important;
-}
-
-.sp-edit-button:hover {
-    background:
-        #f6f4ff !important;
-
-    color:
-        #5c49ef !important;
-}
-
-
-/* ============================================================
-   ACTIVE STATUS
-============================================================ */
-
-.sp-status {
+.sp-status{
     display:
         inline-flex;
 
@@ -598,145 +82,17 @@ const styles = `
         800;
 }
 
-.sp-status.active {
+.sp-status.active{
     background:
         #18a66b;
 }
 
-.sp-status.inactive {
+.sp-status.inactive{
     background:
         #7e8798;
 }
 
-
-/* ============================================================
-   MODAL
-============================================================ */
-
-.sp-modal .modal-content {
-    border:
-        0;
-
-    border-radius:
-        15px;
-
-    overflow:
-        hidden;
-
-    box-shadow:
-        0 20px 65px
-        rgba(
-            24,
-            29,
-            52,
-            0.24
-        );
-}
-
-.sp-modal .modal-header {
-    background:
-        #ffffff;
-
-    border-bottom:
-        1px solid
-        #edf0f5;
-
-    padding:
-        18px 22px;
-}
-
-.sp-modal .modal-title {
-    color:
-        #202945;
-
-    font-size:
-        18px;
-
-    font-weight:
-        800;
-}
-
-.sp-modal .modal-body {
-    padding:
-        22px;
-}
-
-.sp-modal .modal-footer {
-    border-top:
-        1px solid
-        #edf0f5;
-
-    padding:
-        14px 22px;
-}
-
-.sp-modal .form-label {
-    margin-bottom:
-        5px;
-
-    color:
-        #51596d;
-
-    font-size:
-        12px;
-
-    font-weight:
-        700;
-}
-
-.sp-modal .form-control,
-.sp-modal .form-select {
-    min-height:
-        39px;
-
-    border-radius:
-        8px;
-
-    border-color:
-        #dfe2eb;
-
-    font-size:
-        13px;
-}
-
-.sp-modal .form-control:focus,
-.sp-modal .form-select:focus {
-    border-color:
-        #c65b30;
-
-    box-shadow:
-        0 0 0 0.17rem
-        rgba(
-            117,
-            97,
-            255,
-            0.12
-        );
-}
-
-.sp-modal-primary {
-    border:
-        1px solid
-        #314965 !important;
-
-    color:
-        #ffffff !important;
-
-    background:
-        linear-gradient(
-            135deg,
-            #314965,
-            #314965
-        ) !important;
-
-    border-radius:
-        8px !important;
-
-    font-weight:
-        700 !important;
-}
-
-.sp-section-title {
+.sp-section-title{
     margin-bottom:
         12px;
 
@@ -750,7 +106,7 @@ const styles = `
         800;
 }
 
-.sp-help {
+.sp-help{
     margin-top:
         4px;
 
@@ -761,12 +117,7 @@ const styles = `
         11px;
 }
 
-
-/* ============================================================
-   EXECUTE CHOICES
-============================================================ */
-
-.sp-execute-card {
+.sp-execute-card{
     height:
         100%;
 
@@ -790,7 +141,7 @@ const styles = `
         0.18s ease;
 }
 
-.sp-execute-card:hover {
+.sp-execute-card:hover{
     border-color:
         #314965;
 
@@ -807,7 +158,7 @@ const styles = `
         );
 }
 
-.sp-execute-icon {
+.sp-execute-icon{
     width:
         46px;
 
@@ -839,7 +190,7 @@ const styles = `
         21px;
 }
 
-.sp-execute-title {
+.sp-execute-title{
     color:
         #252e4c;
 
@@ -850,7 +201,7 @@ const styles = `
         800;
 }
 
-.sp-execute-description {
+.sp-execute-description{
     margin-top:
         5px;
 
@@ -861,12 +212,7 @@ const styles = `
         12px;
 }
 
-
-/* ============================================================
-   CONFIG CARDS
-============================================================ */
-
-.sp-config-stat {
+.sp-config-stat{
     padding:
         15px;
 
@@ -881,7 +227,7 @@ const styles = `
         10px;
 }
 
-.sp-config-stat-label {
+.sp-config-stat-label{
     color:
         #8990a4;
 
@@ -895,7 +241,7 @@ const styles = `
         uppercase;
 }
 
-.sp-config-stat-value {
+.sp-config-stat-value{
     margin-top:
         5px;
 
@@ -909,12 +255,7 @@ const styles = `
         800;
 }
 
-
-/* ============================================================
-   TOAST
-============================================================ */
-
-.sp-toast {
+.sp-toast{
     position:
         fixed;
 
@@ -955,7 +296,7 @@ const styles = `
         );
 }
 
-.sp-toast.success {
+.sp-toast.success{
     background:
         #daf5e7;
 
@@ -967,7 +308,7 @@ const styles = `
         #b9e9cf;
 }
 
-.sp-toast.error {
+.sp-toast.error{
     background:
         #fde1e4;
 
@@ -978,6 +319,15 @@ const styles = `
         1px solid
         #f5b9bf;
 }
+
+
+
+
+
+
+
+
+
 
 `;
 
@@ -2875,13 +2225,12 @@ const productionPlans =
        RENDER
     ======================================================== */
 
-    const visualLiveStatus=useLiveRefresh(showRuntime,async()=>{const response=await shiftPlanService.getRuntime();setRuntimeData(responseData(response)||{});});
     return (
 
-        <> <OperationsLaunch onRuntime={openRuntime} onReport={openReport}/><>
+        <>
 
 <div
-            className="shift-plan-page"
+            className="shift-plan-page container-fluid ox-master-scope"
         >
 
             <style>
@@ -2911,40 +2260,11 @@ const productionPlans =
                 HEADER
             ================================================= */}
 
-            <div
-                className="sp-header"
-            >
-
-                <Row
-                    className="align-items-center"
-                >
-
-                    <Col lg={5}>
-
-                        <h2
-                            className="sp-header-title"
-                        >
-                            Shift Plan
-                        </h2>
-
-
-                        <div
-                            className="sp-breadcrumb"
-                        >
-                            Planning / Shift Plan
-                        </div>
-
-                    </Col>
-
-
-                    <Col lg={7}>
-
-                        <div
-                            className="sp-header-buttons"
-                        >
+            <PageHead crumb="PLANNING" title="Shift Plan" subtitle="Manage shift plan rules and generate shift-wise plans">
+                <MasterActionGroup>
 
                             <Button
-                                className="sp-outline-button"
+                                
                                 onClick={
                                     () =>
                                         setShowConfig(
@@ -2952,173 +2272,41 @@ const productionPlans =
                                         )
                                 }
                             >
-                                ⚙ Active Configuration
+                                Active Configuration
                             </Button>
 
 
                             <Button
-                                className="sp-add-button"
+                                
                                 onClick={
                                     openAddMaster
                                 }
                             >
-                                + Add Shift Plan Rule
+                                <PlusIcon size={15} /> Add Shift Plan Rule
                             </Button>
 
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+                        </MasterActionGroup>
+            </PageHead>
 
 
             {/* =================================================
                 TOOLBAR
             ================================================= */}
 
-            <div
-                className="sp-toolbar"
-            >
-
-                <Row
-                    className="align-items-center g-3"
-                >
-
-                    <Col
-                        xl={5}
-                        lg={5}
-                    >
-
-                        <div
-                            className="sp-search-wrapper"
-                        >
-
-                            <div
-                                className="sp-search-icon"
-                            >
-                                ⌕
-                            </div>
-
-
-                            <Form.Control
-                                className="sp-search-input"
-                                placeholder="Search..."
-                                value={
-                                    search
-                                }
-                                onChange={
-                                    event =>
-                                        setSearch(
-                                            event
-                                                .target
-                                                .value
-                                        )
-                                }
-                            />
-
-                        </div>
-
-                    </Col>
-
-
-                    <Col
-                        xl={3}
-                        lg={3}
-                    >
-
-                        <Form.Select
-                            className="sp-filter"
-                            value={
-                                activeFilter
-                            }
-                            onChange={
-                                event =>
-                                    setActiveFilter(
-                                        event
-                                            .target
-                                            .value
-                                    )
-                            }
-                        >
-
-                            <option value="">
-                                All Status
-                            </option>
-
-                            <option value="ACTIVE">
-                                Active
-                            </option>
-
-                            <option value="INACTIVE">
-                                Inactive
-                            </option>
-
-                        </Form.Select>
-
-                    </Col>
-
-
-                    <Col
-                        xl={4}
-                        lg={4}
-                    >
-
-                        <div
-                            className="sp-toolbar-actions"
-                        >
-
-                            <Button
-                                title="Refresh"
-                                className="sp-tool-button sp-refresh-button"
-                                onClick={
-                                    refresh
-                                }
-                            >
-                                ↻
-                            </Button>
-
-
-                            <Button
-                                title="Execute"
-                                className="sp-tool-button sp-execute-button"
-                                onClick={
-                                    openExecute
-                                }
-                            >
-                                ▶
-                            </Button>
-
-
-                            <Button
-                                title="Runtime"
-                                className="sp-tool-button sp-runtime-button"
-                                onClick={
-                                    openRuntime
-                                }
-                            >
-                                ◷
-                            </Button>
-
-
-                            <Button
-                                title="Report"
-                                className="sp-tool-button sp-report-button"
-                                onClick={
-                                    openReport
-                                }
-                            >
-                                ▣
-                            </Button>
-
-                        </div>
-
-                    </Col>
-
-                </Row>
-
-            </div>
+            <SearchToolbar
+                searchText={search}
+                onSearch={setSearch}
+                status={activeFilter || 'ALL'}
+                onStatusChange={value => setActiveFilter(value === 'ALL' ? '' : value)}
+                statusOptions={[{ value: 'ALL', label: 'All' }, { value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }]}
+                onRefresh={refresh}
+                onExecute={openExecute}
+                onRuntime={openRuntime}
+                onReport={openReport}
+                showExecute
+                showRuntime
+                placeholder="Search shift plan rules..."
+            />
 
 
             {/* =================================================
@@ -3126,7 +2314,7 @@ const productionPlans =
             ================================================= */}
 
             <div
-                className="sp-table-card"
+                className="ox-plan-frame"
             >
 
                 <div
@@ -3134,7 +2322,7 @@ const productionPlans =
                 >
 
                     <Table
-                        className="sp-table"
+                        className="ox-plan-grid"
                     >
 
                         <thead>
@@ -3348,7 +2536,7 @@ const productionPlans =
 
                                                         <Button
                                                             title="Edit"
-                                                            className="sp-action-button sp-edit-button"
+                                                            variant="outline-primary" size="sm"
                                                             onClick={
                                                                 () =>
                                                                     openEditMaster(
@@ -3391,7 +2579,7 @@ const productionPlans =
                 }
                 size="xl"
                 centered
-                className="sp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Form
@@ -4137,7 +3325,7 @@ const productionPlans =
 
                         <Button
                             type="submit"
-                            className="sp-modal-primary"
+                            
                             disabled={
                                 ruleMutation
                                     .isPending
@@ -4183,7 +3371,7 @@ const productionPlans =
                 }
                 size="xl"
                 centered
-                className="sp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -4293,7 +3481,7 @@ const productionPlans =
 
 
                         <Button
-                            className="sp-add-button"
+                            
                             onClick={
                                 openAddConfig
                             }
@@ -4309,7 +3497,7 @@ const productionPlans =
                     >
 
                         <Table
-                            className="sp-table"
+                            className="ox-plan-grid"
                         >
 
                             <thead>
@@ -4443,7 +3631,7 @@ const productionPlans =
                                                         <td>
 
                                                             <Button
-                                                                className="sp-action-button sp-edit-button"
+                                                                variant="outline-primary" size="sm"
                                                                 onClick={
                                                                     () =>
                                                                         openEditConfig(
@@ -4488,7 +3676,7 @@ const productionPlans =
                 }
                 size="lg"
                 centered
-                className="sp-modal"
+                className="master-data-drawer ox-master-scope"
             >
 
                 <Modal.Header
@@ -5804,7 +4992,7 @@ const productionPlans =
                 }
                 size="xl"
                 centered
-                className="sp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -5818,7 +5006,7 @@ const productionPlans =
                 </Modal.Header>
 
 
-                <Modal.Body><LiveSync status={visualLiveStatus}/>{runtimeView === "ENTRIES" ? <PlanningBoard records={runtimeEntries} title="Shift allocation studio"/> : <EventJourney records={runtimeHistory} title="Shift status journey"/>}
+                <Modal.Body>
 
                     {
                         runtimeLoading
@@ -5842,14 +5030,7 @@ const productionPlans =
                                     >
 
                                         <Button
-                                            className={
-                                                runtimeView ===
-                                                "ENTRIES"
-
-                                                    ? "sp-add-button"
-
-                                                    : "sp-outline-button"
-                                            }
+                                            variant={runtimeView === "ENTRIES" ? "primary" : "outline-primary"}
                                             onClick={
                                                 () =>
                                                     setRuntimeView(
@@ -5862,14 +5043,7 @@ const productionPlans =
 
 
                                         <Button
-                                            className={
-                                                runtimeView ===
-                                                "HISTORY"
-
-                                                    ? "sp-add-button"
-
-                                                    : "sp-outline-button"
-                                            }
+                                            variant={runtimeView === "HISTORY" ? "primary" : "outline-primary"}
                                             onClick={
                                                 () =>
                                                     setRuntimeView(
@@ -5893,7 +5067,7 @@ const productionPlans =
                                                 >
 
                                                     <Table
-                                                        className="sp-table"
+                                                        className="ox-plan-grid"
                                                     >
 
                                                         <thead>
@@ -6038,7 +5212,7 @@ const productionPlans =
                                                 >
 
                                                     <Table
-                                                        className="sp-table"
+                                                        className="ox-plan-grid"
                                                     >
 
                                                         <thead>
@@ -6191,7 +5365,7 @@ const productionPlans =
                 }
                 size="xl"
                 centered
-                className="sp-modal"
+                className="master-data-drawer ox-master-scope ox-plan-wide"
             >
 
                 <Modal.Header
@@ -6205,7 +5379,7 @@ const productionPlans =
                 </Modal.Header>
 
 
-                <Modal.Body>{reportView === "ENTRIES" ? <ReportLens records={reportEntries} title="Shift plan report explorer"/> : <ReportLens records={reportHistory} title="Shift history report explorer"/>}
+                <Modal.Body>
 
                     <Row
                         className="g-2 mb-4"
@@ -6391,7 +5565,7 @@ const productionPlans =
                         >
 
                             <Button
-                                className="sp-modal-primary w-100"
+                                className="w-100"
                                 onClick={
                                     fetchReport
                                 }
@@ -6409,14 +5583,7 @@ const productionPlans =
                     >
 
                         <Button
-                            className={
-                                reportView ===
-                                "ENTRIES"
-
-                                    ? "sp-add-button"
-
-                                    : "sp-outline-button"
-                            }
+                            variant={reportView === "ENTRIES" ? "primary" : "outline-primary"}
                             onClick={
                                 () =>
                                     setReportView(
@@ -6429,14 +5596,7 @@ const productionPlans =
 
 
                         <Button
-                            className={
-                                reportView ===
-                                "HISTORY"
-
-                                    ? "sp-add-button"
-
-                                    : "sp-outline-button"
-                            }
+                            variant={reportView === "HISTORY" ? "primary" : "outline-primary"}
                             onClick={
                                 () =>
                                     setReportView(
@@ -6472,7 +5632,7 @@ const productionPlans =
                                     >
 
                                         <Table
-                                            className="sp-table"
+                                            className="ox-plan-grid"
                                         >
 
                                             <thead>
@@ -6630,7 +5790,7 @@ const productionPlans =
                                     >
 
                                         <Table
-                                            className="sp-table"
+                                            className="ox-plan-grid"
                                         >
 
                                             <thead>
@@ -6773,7 +5933,7 @@ const productionPlans =
             </Modal>
 
         </div>
-</></>
+</>
     );
 };
 

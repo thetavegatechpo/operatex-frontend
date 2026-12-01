@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/ProcessMaster/ProcessMaster.jsx
 
@@ -24,6 +26,7 @@ import {
 } from "react-bootstrap-icons";
 
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -2966,7 +2969,7 @@ function ProcessMaster() {
 
         <>
 
-<div className="container-fluid">
+<div className="container-fluid ox-master-scope">
 
             {/* ==================================================
                 TOAST
@@ -3013,28 +3016,8 @@ function ProcessMaster() {
                 HEADER
             ================================================== */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-                                Process Master
-                            </h3>
-
-                            <small className="text-muted">
-                                Master Data / Process Master
-                            </small>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Process Master" subtitle="Manage manufacturing processes and their configuration">
+                <MasterActionGroup>
 
                                 <Button
                                     variant="outline-primary"
@@ -3083,15 +3066,8 @@ function ProcessMaster() {
                                     Add Process
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* ==================================================
@@ -3195,7 +3171,7 @@ function ProcessMaster() {
                 PROCESS FORM
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showForm
                 }
@@ -3578,7 +3554,7 @@ function ProcessMaster() {
                 REVISION CONFIG LIST
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRevisionConfig
                 }
@@ -3682,7 +3658,7 @@ function ProcessMaster() {
                 REVISION FORM
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRevisionForm
                 }
@@ -4130,7 +4106,7 @@ function ProcessMaster() {
                 OPERATION CONFIG LIST
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showOperationConfig
                 }
@@ -4230,7 +4206,7 @@ function ProcessMaster() {
                 OPERATION FORM
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showOperationForm
                 }
@@ -4786,7 +4762,7 @@ function ProcessMaster() {
                 EXECUTE
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showExecute
                 }
@@ -5458,7 +5434,7 @@ function ProcessMaster() {
                 RUNTIME
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRuntime
                 }
@@ -5522,7 +5498,7 @@ function ProcessMaster() {
                 REPORT
             ================================================== */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showReport
                 }

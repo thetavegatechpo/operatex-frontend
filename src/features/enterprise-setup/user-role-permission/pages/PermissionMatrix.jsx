@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Card, Form, Spinner } from "react-bootstrap";
 import userRolePermissionService from "../api/userRolePermission.service.js";
+import "../../EnterpriseSetupPro.css";
 import "./UserRolePermission.css";
 
 const FULL_ACCESS = new Set(["ADMIN", "MANAGER"]);
@@ -98,7 +99,6 @@ export default function PermissionMatrix() {
       <Card.Body>
         <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
           <div><h5 className="mb-1">Department Access</h5><div className="text-muted small">Choose a department, then enable only the actions it needs.</div></div>
-          <Button variant="outline-secondary" size="sm" disabled={loading || saving} onClick={() => reload()}>{loading ? "Loading..." : "Refresh"}</Button>
         </div>
         {notice && <Alert variant={notice.type} dismissible onClose={() => setNotice(null)}>{notice.text}</Alert>}
         {loading ? <div className="py-5 text-center"><Spinner animation="border" size="sm" /> Loading department permissions...</div> : matrix && (

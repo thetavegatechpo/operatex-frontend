@@ -1,4 +1,11 @@
+import EnterpriseModal from "../../shared/EnterpriseModal.jsx";
+import EnterpriseConfigHub from "../../shared/EnterpriseConfigHub.jsx";
+import { PageHead, Btn } from "../../shared/ui/Kit.jsx";
+import { Plus as EsPlus } from "react-bootstrap-icons";
+/* eslint-disable no-unused-vars */
 import "../../EnterpriseSetupClean.css";
+import "../../EnterpriseSetupPro.css";
+import EsSearch from "../../shared/EsSearch.jsx";
 import React from 'react';
 
 import Table from '../../../../shared/components/SmartTable.jsx';
@@ -9,7 +16,6 @@ import {
     Row,
     Col,
     Button,
-    Modal,
     Form,
     Spinner,
     Toast,
@@ -29,6 +35,9 @@ import machineService from "../../../master-data/machine-master/api/machine.serv
 
 import "./UserRolePermission.css";
 import PermissionMatrix from "./PermissionMatrix.jsx";
+import "../../shared/EnterpriseSetupUnified.css";
+
+const Modal = EnterpriseModal;
 
 function UserRolePermission() {
 
@@ -712,7 +721,7 @@ const loadMachines = async () => {
 
         <>
 
-<div className="container-fluid">
+<div className="container-fluid master-page es-enterprise-page">
                     {/* ===================================================== */}
         {/* Toast */}
         {/* ===================================================== */}
@@ -738,149 +747,16 @@ const loadMachines = async () => {
         {/* Header */}
         {/* ===================================================== */}
 
-        <Card className="shadow-sm border-0 mb-4">
-
-            <Card.Body>
-
-                <Row className="align-items-center">
-
-                    <Col>
-
-                        <h3>
-
-                            User Role Permission
-
-                        </h3>
-
-                        <small className="text-muted">
-
-                            Enterprise Setup /
-
-                            User Role Permission
-
-                        </small>
-
-                    </Col>
-
-                    <Col xs="auto">
-
-                        {activeTab !== "ACCESS_MATRIX" && <Button
-
-                            variant="primary"
-
-                            onClick={() => {
-
-                                resetForm();
-
-                                setShowForm(true);
-
-                            }}
-
-                        >
-
-                            Add
-
-                        </Button>}
-
-
-
-                    </Col>
-
-                </Row>
-
-            </Card.Body>
-
-        </Card>
+        <PageHead crumb="Enterprise Setup" title="User Role Permission" subtitle="Manage users, roles and permission-based access.">
+                <EnterpriseConfigHub title="Access configuration" actions={[{ label: 'User master', onClick: () => setActiveTab("USER") }, { label: 'Role master', onClick: () => setActiveTab("ROLE") }, { label: 'Permission master', onClick: () => setActiveTab("PERMISSION") }, { label: 'Role permission mapping', onClick: () => setActiveTab("ROLE_PERMISSION") }, { label: 'Department access matrix', onClick: () => setActiveTab("ACCESS_MATRIX") }]} />
+                {activeTab !== "ACCESS_MATRIX" && <Btn variant="solid" icon={<EsPlus size={17} />} onClick={() => { resetForm(); setShowForm(true); }}>Add</Btn>}
+            </PageHead>
 
         {/* ===================================================== */}
         {/* Toolbar */}
         {/* ===================================================== */}
 
-        <Card className="shadow-sm border-0 mb-4">
-
-            <Card.Body>
-
-                <Row className="g-3">
-
-                    <Col md={4}>
-
-                        <InputGroup>
-
-                            <InputGroup.Text>
-
-                                Search
-
-                            </InputGroup.Text>
-
-                            <FormControl
-
-                                placeholder="Search..."
-
-                                value={searchText}
-
-                                onChange={(e)=>
-
-                                    setSearchText(
-
-                                        e.target.value
-
-                                    )
-
-                                }
-
-                            />
-
-                        </InputGroup>
-
-                    </Col>
-
-                    
-
-                    <Col
-
-                        md={6}
-
-                        className="text-md-end"
-
-                    >
-
-                        <Button
-
-                            variant="outline-secondary"
-
-                            className="me-2"
-
-                            onClick={()=>
-
-                                loadMaster(activeTab)
-
-                            }
-
-                        >
-
-                            Refresh
-
-                        </Button>
-
-                        <Button
-
-                            variant="outline-success"
-
-                            onClick={exportData}
-
-                        >
-
-                            <Download /> {" "} Export CSV
-
-                        </Button>
-
-                    </Col>
-
-                </Row>
-
-            </Card.Body>
-
-        </Card>
+        <EsSearch value={searchText} onChange={setSearchText} placeholder="Search..." />
 
         {/* ===================================================== */}
         {/* Tabs */}

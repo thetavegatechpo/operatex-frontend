@@ -1,0 +1,88 @@
+
+/* Master Data inherits the actual Enterprise Setup Kit; these rules apply to older specialized JSX too. */
+.master-page, .model-master, [class*="master-page"] {font-family:inherit;color:#20344d;}
+.master-page .kit-head {margin-bottom:20px;}
+.ox-kit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e1e8f2;border-radius:18px;padding:15px 20px;margin:16px 0 20px;}
+.ox-kit-toolbar__right{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.ox-kit-toolbar__right .kit-search{min-width:260px;}
+.ox-kit-table{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e1e8f2;margin-bottom:18px;}
+.ox-kit-config-list{display:flex;flex-direction:column;gap:12px;}
+.ox-kit-config-option{background:#fff;border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 18px;color:#20344d;font-weight:650;width:100%;}
+.ox-kit-config-option:hover{border-color:#ea580c;background:#fff8f4;}
+.ox-kit-add,.master-page .kit-head .ox-kit-add{background:#ed5b16!important;border-color:#ed5b16!important;color:white!important;box-shadow:0 6px 16px #ed5b1625;}
+.master-page .kit-head .ox-kit-secondary{background:#f8f9fc!important;color:#496078!important;border:1px solid #e2e8f0!important;}
+.kit-drawer .form-label,.kit-drawer .kit-field>span{font-size:11px!important;letter-spacing:.075em;text-transform:uppercase;color:#61738e;font-weight:700;}
+.kit-drawer .form-control,.kit-drawer .form-select,.kit-drawer input:not([type=checkbox]),.kit-drawer textarea,.kit-drawer select{border:1px solid #dce5f0;border-radius:12px;min-height:41px;background:#fbfbfc;}
+.kit-drawer .form-control:focus,.kit-drawer .form-select:focus{border-color:#f07b38;box-shadow:0 0 0 3px #f07b381e;}
+.kit-drawer .row.g-3{row-gap:12px!important;}
+.ox-kit-config-table>h3{font-size:14px;font-weight:700;margin:14px 0;}
+
+/* Dedicated master modal drawers, including complex record and configuration forms. */
+.master-data-drawer .modal-dialog {position:fixed!important;margin:0!important;right:0;top:0;bottom:0;height:100dvh!important;max-width:min(620px,100vw)!important;width:min(620px,100vw)!important;transform:none!important;}
+.master-data-drawer .modal-content{border:0;border-radius:0;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;}
+.master-data-drawer .modal-body{overflow-y:auto;flex:1;min-height:0;padding:22px 24px;}
+.master-data-drawer .modal-header{padding:20px 24px;border-bottom:1px solid #e1e8f2;}
+.master-data-drawer .modal-footer{margin-top:auto;border-top:1px solid #e1e8f2;padding:16px 22px;}
+.master-data-drawer .form-label{font-size:11px;letter-spacing:.075em;text-transform:uppercase;color:#61738e;font-weight:700;}
+.master-data-drawer .form-control,.master-data-drawer .form-select{border-radius:11px;border:1px solid #dce5f0;min-height:40px;}
+.ox-kit-header-card{background:transparent!important;box-shadow:none!important;border:0!important;}
+.ox-kit-header-card>.card-body{padding:2px 0 10px!important;}
+.ox-kit-header-card h3{font-size:29px;font-weight:800;letter-spacing:-.03em;color:#20344d;}
+.ox-kit-header-card .text-muted{font-size:13px;}
+.master-data-drawer .modal-footer .btn-primary,.ox-kit-add{background:#ea580c!important;border-color:#ea580c!important;color:#fff!important;}
+.kit-head .ox-kit-add{background:#ea580c!important;border-color:#ea580c!important;color:#fff!important;}
+.kit-head .kit-btn--primary,.kit-drawer .kit-btn--primary{background:linear-gradient(135deg,#f58a2b,#e2561f)!important;color:#fff;border-color:transparent;}
+@media(max-width:720px){.ox-kit-toolbar__right,.ox-kit-toolbar__filters{width:100%;justify-content:flex-start}.ox-kit-toolbar__right .kit-search{min-width:0;width:100%}}
+:root {--k-brand:var(--ox-brand,#e2561f);--k-grad:var(--ox-brand-grad-btn,linear-gradient(135deg,#f58a2b,#e2561f));--k-bg:var(--ox-surface-2,#faf8f6);--k-card:var(--ox-surface,#fff);--k-soft:var(--ox-surface-3,#f1eeea);--k-text:var(--ox-text,#1c2430);--k-text2:var(--ox-text-2,#4a5666);--k-mute:var(--ox-muted,#7a8696);--k-line:var(--ox-border,#e6e1da);--k-ok:var(--ox-ok,#14946a);--k-warn:var(--ox-warn,#e29a1a);--k-bad:var(--ox-bad,#d93a3a);--k-info:var(--ox-info,#2f7fd4);--k-ease:var(--ox-ease,cubic-bezier(.22,1,.36,1));}
+.model-master-page{padding:6px 4px 30px;}
+.model-master-page .mm-panel{border-radius:18px;border:1px solid var(--k-line);overflow:hidden;box-shadow:none;}
+.model-master-page .mm-panel-title{background:#fff;border-bottom:1px solid var(--k-line);}
+.model-master-page .mm-panel .card-body{padding:14px 17px;}
+.master-data-drawer .modal-content>.form,.master-data-drawer .modal-content>form{display:flex;flex-direction:column;flex:1;min-height:0;}
+
+/* -------------------------------------------------------------------------
+   Master Data: consistent Enterprise Setup orange primary actions.
+   Scoped to Master Data pages and their portal-rendered right-side drawers.
+   Explicitly exclude destructive, warning, success, and neutral actions.
+   ------------------------------------------------------------------------- */
+.ox-master-scope { --bs-primary:#e65b1d; --bs-primary-rgb:230,91,29; }
+.ox-master-scope .btn-primary:not(.btn-danger):not(.btn-success):not(.btn-warning),
+.ox-master-scope button.primary-btn,
+.ox-master-scope .primary-btn,
+.ox-master-scope .kit-btn--solid,
+.ox-master-scope .kit-btn--primary,
+.master-data-drawer .btn-primary:not(.btn-danger):not(.btn-success):not(.btn-warning),
+.master-data-drawer .kit-btn--solid,
+.master-data-drawer .kit-btn--primary {
+  background:linear-gradient(135deg,#f58a2b,#e2561f)!important;
+  background-color:#e2561f!important;
+  border-color:#e2561f!important;
+  color:#fff!important;
+  box-shadow:0 6px 16px rgba(226,86,31,.18);
+}
+.ox-master-scope .btn-primary:hover:not(:disabled),
+.ox-master-scope .primary-btn:hover:not(:disabled),
+.master-data-drawer .btn-primary:hover:not(:disabled) {
+  background:linear-gradient(135deg,#ed7620,#ce4419)!important;
+  border-color:#ce4419!important;
+  color:#fff!important;
+}
+/* The secondary configuration buttons are neutral, not blue or orange. */
+.ox-master-scope .btn-outline-primary,
+.ox-master-scope .ox-kit-secondary {
+  background:#f8f9fc!important;
+  border-color:#e1e8f2!important;
+  color:#496078!important;
+}
+.ox-master-scope .btn-outline-primary:hover {
+  background:#f1f5f9!important;
+  border-color:#d4dce8!important;
+  color:#20344d!important;
+}
+/* Master Data action links and selected primary-only controls use orange. */
+.ox-master-scope .text-primary:not(.text-bg-primary),
+.master-data-drawer .text-primary:not(.text-bg-primary) {color:#d9561e!important;}
+.ox-master-scope .btn-primary:focus-visible,
+.master-data-drawer .btn-primary:focus-visible {
+  outline:3px solid rgba(226,86,31,.28);outline-offset:2px;
+}

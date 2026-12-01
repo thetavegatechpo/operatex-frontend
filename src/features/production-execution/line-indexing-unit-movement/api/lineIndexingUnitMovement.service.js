@@ -829,8 +829,7 @@ export const normalizeExecuteMovementPayload =
 
             result_status:
                 cleanString(
-                    data.result_status ||
-                    "OK"
+                    data.result_status
                 )
                     .toUpperCase(),
 
@@ -1906,3 +1905,16 @@ const lineIndexingUnitMovementService = {
 
 
 export default lineIndexingUnitMovementService;
+
+// Dynamic route catalog from the WF07 backend (actual PostgreSQL route_step).
+export const getWf07RouteSteps = (company_id,line_id,route_id) =>
+  api.get(`${API}/visualization/route-steps`, {params:{company_id,line_id,...(route_id?{route_id}:{})}});
+
+// Reuse the existing, authenticated masters used by the Unit Serial/VIN/Engine ID module.
+// The company UUID comes from the selected Line Master record; the operator never types it.
+export const getWf07Lines = async () => getResponsePayload(await api.get('/line-master/master'));
+export const getWf07Routes = async () => getResponsePayload(await api.get('/route-station-master/route-master'));
+
+// One read-only scoped endpoint replaces the two slow external master-list requests.
+export const getWf07VisualizationBootstrap = async () =>
+  api.get(`${API}/visualization/bootstrap`);

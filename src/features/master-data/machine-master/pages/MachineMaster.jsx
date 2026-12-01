@@ -1,3 +1,4 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
 import React from 'react';
 
 import {
@@ -2334,7 +2335,7 @@ const deleteCapability = async (
 
         <>
 
-<div className="master-page">
+<div className="master-page ox-master-scope">
 
             {/* ========================================= */}
             {/* Toast */}
@@ -2350,7 +2351,7 @@ const deleteCapability = async (
 
                 title="Machine Master"
 
-                subtitle="Master Data / Machine"
+                subtitle="Manage machines, capabilities and groups"
 
             >
 

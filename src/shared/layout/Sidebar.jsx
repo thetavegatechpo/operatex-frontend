@@ -152,6 +152,20 @@ export const menuGroups = [
         ]
     },
     {
+        key: "7",
+        title: "Connectivity",
+        Icon: CpuFill,
+        items: [
+            { title: "CNC Adapter", path: "/connectivity/cnc-adapter" },
+            { title: ".NET Gateway", path: "/connectivity/net-gateway" },
+            { title: "PLC / SPM Adapter", path: "/connectivity/plc-spm-adapter" },
+            { title: "Scanner Adapter", path: "/connectivity/scanner-adapter" },
+            { title: "Torque Tool Adapter", path: "/connectivity/torque-tool-adapter" },
+            { title: "Gauge / Sensor Adapter", path: "/connectivity/gauge-sensor-adapter" },
+            { title: "MQTT / Event Ingestion", path: "/connectivity/mqtt-event-ingestion" }
+        ]
+    },
+    {
         key: "3",
         title: "Production Execution",
         Icon: CpuFill,
@@ -221,6 +235,23 @@ export const menuGroups = [
             }
         ]
     },
+     {
+        key: "5",
+        title: "Quality Management",
+        Icon: ShieldCheck,
+        items: [
+            {
+                title: "Checksheet",
+                path: "/quality/checksheet"
+            },
+            { title: "Gauge / SPC", path: "/quality/gauge-spc" },
+            { title: "In-Process Inspection", path: "/quality/in-process-inspection" },
+            { title: "Setup Approval", path: "/quality/setup-approval" },
+            { title: "Part Rejection", path: "/quality/part-rejection" },
+            { title: "Quality Notification", path: "/quality/quality-notification" },
+            { title: "CAPA / Defect Workflow", path: "/quality/capa-defect-workflow" }
+        ]
+    },
     {
         key: "6",
         title: "Maintenance Management",
@@ -243,37 +274,17 @@ export const menuGroups = [
             { title: "Maintenance Interlock", path: "/maintenance/maintenance-interlock" }
         ]
     },
-    {
-        key: "5",
-        title: "Quality Management",
-        Icon: ShieldCheck,
-        items: [
-            {
-                title: "Checksheet",
-                path: "/quality/checksheet"
-            },
-            { title: "Gauge / SPC", path: "/quality/gauge-spc" },
-            { title: "In-Process Inspection", path: "/quality/in-process-inspection" },
-            { title: "Setup Approval", path: "/quality/setup-approval" },
-            { title: "Part Rejection", path: "/quality/part-rejection" },
-            { title: "Quality Notification", path: "/quality/quality-notification" },
-            { title: "CAPA / Defect Workflow", path: "/quality/capa-defect-workflow" }
-        ]
-    },
-    {
-        key: "7",
-        title: "Connectivity",
-        Icon: CpuFill,
-        items: [
-            { title: "CNC Adapter", path: "/connectivity/cnc-adapter" },
-            { title: ".NET Gateway", path: "/connectivity/net-gateway" },
-            { title: "PLC / SPM Adapter", path: "/connectivity/plc-spm-adapter" },
-            { title: "Scanner Adapter", path: "/connectivity/scanner-adapter" },
-            { title: "Torque Tool Adapter", path: "/connectivity/torque-tool-adapter" },
-            { title: "Gauge / Sensor Adapter", path: "/connectivity/gauge-sensor-adapter" },
-            { title: "MQTT / Event Ingestion", path: "/connectivity/mqtt-event-ingestion" }
-        ]
-    },
+     { key: "new-traceability", title: "Traceability", Icon: Diagram3Fill, items: [
+      { title: "Unit Serial / VIN / Engine ID", path: "/traceability/unit-serial-vin-engine-id" },
+      { title: "Barcode Validation", path: "/traceability/barcode-validation" },
+      { title: "Process Result", path: "/traceability/process-result" },
+      { title: "Assembly Linking", path: "/traceability/assembly-linking" },
+      { title: "Genealogy", path: "/traceability/genealogy" },
+      { title: "Rework / Repair Trace", path: "/traceability/rework-repair-trace" },
+      { title: "Final Trace Report", path: "/traceability/final-trace-report" }
+    ] },
+    
+    
     {
         key: "8",
         title: "Tooling",
@@ -285,15 +296,7 @@ export const menuGroups = [
             { title: "Tool Calibration", path: "/tooling/tool-calibration" }
         ]
     },
-    { key: "new-traceability", title: "Traceability", Icon: Diagram3Fill, items: [
-      { title: "Unit Serial / VIN / Engine ID", path: "/traceability/unit-serial-vin-engine-id" },
-      { title: "Barcode Validation", path: "/traceability/barcode-validation" },
-      { title: "Process Result", path: "/traceability/process-result" },
-      { title: "Assembly Linking", path: "/traceability/assembly-linking" },
-      { title: "Genealogy", path: "/traceability/genealogy" },
-      { title: "Rework / Repair Trace", path: "/traceability/rework-repair-trace" },
-      { title: "Final Trace Report", path: "/traceability/final-trace-report" }
-    ] },
+   
     { key: "new-rules-alerts", title: "Rules & Alerts", Icon: ShieldCheck, items: [
       { title: "Rule Engine", path: "/rules-alerts/rule-engine" },
       { title: "Alert Engine", path: "/rules-alerts/alert-engine" },

@@ -1,3 +1,5 @@
+import {PageHead,Btn,Segmented,SearchBox} from "../../../../shared/ui/Kit.jsx";
+import "../../../../shared/components/MasterDataEnterprise.css";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, Modal, Row, Spinner, Table, Toast } from "react-bootstrap";
 import { ArrowClockwise, BoxSeam, Diagram3, PencilSquare, Plus, Search, Trash, Link45deg, CheckCircle } from "react-bootstrap-icons";
@@ -108,7 +110,8 @@ export default function ModelMaster() {
   const openEdit = row => { setEditId(row.model_id); setForm({ company_id: row.company_id || "", model_code: row.model_code || "", model_name: row.model_name || "", description: row.description || "" }); setModal(true); };
   const saveModel = async e => {
     e.preventDefault();
-    if (!isUuid(form.company_id)) {
+    const effectiveCompanyId = companies.length === 1 ? companies[0].company_id : form.company_id;
+    if (!isUuid(effectiveCompanyId)) {
       notify("Please select a company with a valid UUID from Company Master.", "danger");
       return;
     }
@@ -118,7 +121,7 @@ export default function ModelMaster() {
     }
     setSaving(true);
     try {
-      const payload = { company_id: form.company_id, model_code: form.model_code.trim(), model_name: form.model_name.trim(), description: form.description.trim() || null };
+      const payload = { company_id: effectiveCompanyId, model_code: form.model_code.trim(), model_name: form.model_name.trim(), description: form.description.trim() || null };
       if (editId) await modelService.updateMaster(editId, payload);
       else await modelService.createMaster(payload);
       notify(editId ? "Model updated" : "Model created"); setModal(false); await load();
@@ -165,24 +168,12 @@ export default function ModelMaster() {
     { key: "status", label: "Status", render: row => <StatusBadge status={row.status} /> }
   ];
   const activeLinked = linked.filter(p => p.mapping_status === "ACTIVE");
-  return <div className="model-master-page">
-    <Card className="mm-header mb-3">
-      <Card.Body>
-        <Row className="align-items-center gy-3">
-          <Col><div className="mm-eyebrow">OPERATEX / MASTER DATA</div><h3 className="mb-1">Model Master</h3><div className="text-muted">Create models and manage model-wise part selection</div></Col>
-          <Col xs="auto" className="d-flex gap-2"><Button variant="outline-secondary" onClick={() => { load(); loadParts(); }}><ArrowClockwise className="me-1"/> Refresh</Button><Button onClick={openCreate}><Plus className="me-1"/> Add Model</Button></Col>
-        </Row>
-      </Card.Body>
-    </Card>
-    <Row className="g-3 mb-3">
-      <Col md={4}><Card className="mm-stat"><Card.Body><small>Total Models</small><h3>{models.length}</h3><BoxSeam/></Card.Body></Card></Col>
-      <Col md={4}><Card className="mm-stat"><Card.Body><small>Active Models</small><h3>{models.filter(m => m.status === "ACTIVE").length}</h3><CheckCircle/></Card.Body></Card></Col>
-      <Col md={4}><Card className="mm-stat"><Card.Body><small>Active Model–Part Links</small><h3>{models.reduce((sum,m) => sum + Number(m.active_parts || 0),0)}</h3><Diagram3/></Card.Body></Card></Col>
-    </Row>
-    <Card className="mb-3 mm-panel"><Card.Body><Row className="g-2 align-items-end">
-      <Col md={8}><Form.Label>Search Models</Form.Label><Form.Control value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by model code, name or description" /></Col>
-      <Col md={4}><Form.Label>Status</Form.Label><Form.Select value={status} onChange={e => setStatus(e.target.value)}><option value="ALL">All</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></Form.Select></Col>
-    </Row></Card.Body></Card>
+  return <div className="model-master-page ox-master-scope">
+    <PageHead crumb="MASTER DATA" title="Model Master" subtitle="Create models and manage model-wise part assignments">
+      <Btn onClick={()=>{load();loadParts();}}><ArrowClockwise/> Refresh</Btn>
+      <Btn variant="solid" onClick={openCreate}><Plus/> Add Model</Btn>
+    </PageHead>
+    <div className="ox-kit-toolbar"><Segmented value={status} onChange={setStatus} options={[{value:'ACTIVE',label:'Active'},{value:'INACTIVE',label:'Inactive'},{value:'ALL',label:'All'}]}/><SearchBox value={search} onChange={setSearch} placeholder="Search model code, name or description"/></div>
     <Card className="mm-panel mb-3"><Card.Header className="mm-panel-title">Model List <Badge bg="secondary">{visibleModels.length}</Badge></Card.Header><Card.Body>
       <DataTable columns={columns} data={visibleModels} loading={loading} emptyMessage="No models found" renderActions={row => <div className="d-flex flex-wrap gap-1"><Button size="sm" variant={selected?.model_id === row.model_id ? "primary" : "outline-primary"} onClick={() => selectModel(row)}><Link45deg className="me-1"/> Parts</Button><ActionButtons onEdit={() => openEdit(row)} /><Button size="sm" variant={row.status === "ACTIVE" ? "outline-danger" : "outline-success"} onClick={() => changeStatus(row)}>{row.status === "ACTIVE" ? "Deactivate" : "Activate"}</Button></div>} />
     </Card.Body></Card>
@@ -198,14 +189,14 @@ export default function ModelMaster() {
         {loadingLinked ? <tr><td colSpan={7} className="text-center"><Spinner size="sm"/></td></tr> : linked.length === 0 ? <tr><td colSpan={7} className="text-center text-muted py-4">No parts assigned to this model</td></tr> : linked.map(p => <tr key={p.part_id}><td className="fw-semibold">{p.part_code}</td><td>{p.part_name}</td><td>{p.part_type}</td><td>{p.quantity_per_model}</td><td>{p.uom}</td><td><StatusBadge status={p.mapping_status}/></td><td>{p.mapping_status === "ACTIVE" && <Button size="sm" variant="outline-danger" onClick={() => unlinkPart(p)}><Trash className="me-1"/> Unlink</Button>}</td></tr>)}
       </tbody></Table></div><small className="text-muted">Active links: {activeLinked.length}. Inactive mappings remain visible for reference; assigning an inactive mapping again reactivates it.</small>
     </Card.Body></Card>}
-    <Modal show={modal} centered backdrop="static" onHide={() => !saving && setModal(false)}><Form onSubmit={saveModel}><Modal.Header closeButton><Modal.Title>{editId ? "Edit Model" : "Create Model"}</Modal.Title></Modal.Header><Modal.Body><Form.Group className="mb-3">
-      <Form.Label>Company *</Form.Label>
-      <Form.Select required disabled={Boolean(editId)} value={form.company_id}
+    <Modal className="master-data-drawer" show={modal} centered backdrop="static" onHide={() => !saving && setModal(false)}><Form onSubmit={saveModel}><Modal.Header closeButton><Modal.Title>{editId ? "Edit Model" : "Create Model"}</Modal.Title></Modal.Header><Modal.Body><Form.Group className="mb-3">
+      <Form.Label>Company {companies.length !== 1 ? '*' : '(automatically selected)'}</Form.Label>
+      {companies.length === 1 ? <Form.Control readOnly value={companies[0].company_name} aria-label="Assigned company" /> : <Form.Select required disabled={Boolean(editId)} value={form.company_id}
         isInvalid={Boolean(companyError) || Boolean(form.company_id && !isUuid(form.company_id))}
         onChange={e => setForm(f => ({ ...f, company_id: e.target.value }))}>
         <option value="">Select Company</option>
         {companies.map(c => <option key={c.company_id} value={c.company_id}>{c.company_name}</option>)}
-      </Form.Select>
+      </Form.Select>}
       {companyError && <Form.Text className="text-danger d-block">{companyError}</Form.Text>}
       <Form.Text>Only companies authorized for your authenticated account can be used.</Form.Text>
     </Form.Group><Form.Group className="mb-3"><Form.Label>Model Code *</Form.Label><Form.Control maxLength={100} required value={form.model_code} onChange={e => setForm(f => ({...f, model_code:e.target.value}))} /></Form.Group><Form.Group className="mb-3"><Form.Label>Model Name *</Form.Label><Form.Control maxLength={255} required value={form.model_name} onChange={e => setForm(f => ({...f, model_name:e.target.value}))} /></Form.Group><Form.Group><Form.Label>Description</Form.Label><Form.Control as="textarea" rows={3} value={form.description} onChange={e => setForm(f => ({...f, description:e.target.value}))} /></Form.Group></Modal.Body><Modal.Footer><Button variant="outline-secondary" onClick={() => setModal(false)} disabled={saving}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? <Spinner size="sm"/> : editId ? "Update Model" : "Create Model"}</Button></Modal.Footer></Form></Modal>

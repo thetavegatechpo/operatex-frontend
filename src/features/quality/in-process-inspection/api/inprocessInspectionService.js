@@ -98,6 +98,10 @@ function getRuns(filters = {}) {
     });
 }
 
+function getDueInspections() {
+    return api.get(`${BASE_URL}/runtime/due`);
+}
+
 function getRun(runId) {
     return api.get(
         `${BASE_URL}/runtime/${runId}`
@@ -177,6 +181,7 @@ const inprocessInspectionService = {
     deletePlan,
 
     getRuns,
+    getDueInspections,
     getRun,
     startRun,
     saveAnswers,

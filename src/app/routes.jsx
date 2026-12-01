@@ -1,4 +1,4 @@
-import React, {lazy} from "react";
+import React, {lazy, useEffect, useState} from "react";
 
 import {
     Routes,
@@ -11,6 +11,7 @@ import {
 const Login = lazy(() => import("../features/auth/pages/login.jsx"));
 
 import Layout from "../shared/layout/Layout.jsx";
+import companyService from "../features/enterprise-setup/company-master/api/company.service.js";
 
 const Dashboard = lazy(() => import("../features/dashboard/pages/Dashboard.jsx"));
 
@@ -120,7 +121,6 @@ const ReworkRepairTrace = lazy(() => import("../features/traceability/rework-rep
 const FinalTraceReport = lazy(() => import("../features/traceability/final-trace-report/pages/FinalTraceReport.jsx"));
 const ToolOffsetWear = lazy(() => import("../features/tooling/tool-offset-wear/pages/ToolOffsetWear.jsx"));
 const ToolCalibration = lazy(() => import("../features/tooling/tool-calibration/pages/ToolCalibration.jsx"));
-const RulesAlertsOverview = lazy(() => import("../features/rules-alerts/RulesAlertsOverview.jsx"));
 const RuleEngine = lazy(() => import("../features/rules-alerts/rule-engine/pages/RuleEngine.jsx"));
 const AlertEngine = lazy(() => import("../features/rules-alerts/alert-engine/pages/AlertEngine.jsx"));
 const NotificationEngine = lazy(() => import("../features/rules-alerts/notification-engine/pages/NotificationEngine.jsx"));
@@ -150,6 +150,155 @@ import ProtectedRoute from '../features/auth/components/ProtectedRoute.jsx';
 /* =====================================
    APP
 ===================================== */
+
+// Get companies using the same master service as Tool Life Monitoring.
+// Never assume the login response stores company_id in localStorage.
+function ToolOffsetWearRoute() {
+  const [companies, setCompanies] = useState([]);
+  const [companyId, setCompanyId] = useState("");
+  const [loadingCompanies, setLoadingCompanies] = useState(true);
+  const [companyError, setCompanyError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCompanies() {
+      try {
+        const response = await companyService.getMaster();
+        const data = response?.data?.data ?? response?.data ?? response;
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.rows)
+            ? data.rows
+            : Array.isArray(data?.items)
+              ? data.items
+              : [];
+
+        if (!mounted) return;
+        const valid = list.filter(item => item?.company_id);
+        setCompanies(valid);
+        // Auto-select only when there is exactly one available company.
+        if (valid.length === 1) setCompanyId(String(valid[0].company_id));
+        if (valid.length === 0) setCompanyError("No companies were returned by Company Master.");
+      } catch (error) {
+        if (!mounted) return;
+        setCompanyError(error?.response?.data?.message || "Unable to load Company Master. Check login and API access.");
+      } finally {
+        if (mounted) setLoadingCompanies(false);
+      }
+    }
+
+    loadCompanies();
+    return () => { mounted = false; };
+  }, []);
+
+  if (loadingCompanies) return <div style={{padding:24}}>Loading companies...</div>;
+  if (companyError) return <div role="alert" style={{padding:24,color:"#b91c1c"}}>{companyError}</div>;
+
+  return (
+    <div>
+      {companies.length > 1 && (
+        <div style={{padding:"12px 20px",background:"#fff",borderRadius:10,margin:"12px 0"}}>
+          <label htmlFor="offset-wear-company" style={{display:"block",fontWeight:600,marginBottom:6}}>
+            Company
+          </label>
+          <select
+            id="offset-wear-company"
+            value={companyId}
+            onChange={event => setCompanyId(event.target.value)}
+            style={{padding:10,minWidth:260,border:"1px solid #cbd5e1",borderRadius:6}}
+          >
+            <option value="">Select company</option>
+            {companies.map(item => (
+              <option key={item.company_id} value={item.company_id}>
+                {item.company_name || item.name || item.company_code || item.company_id}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {companyId ? (
+        <ToolOffsetWear companyId={companyId} />
+      ) : (
+        <div style={{padding:24}}>Select a company to open Tool Offset &amp; Wear.</div>
+      )}
+    </div>
+  );
+}
+
+function ToolCalibrationRoute() {
+  const [companies, setCompanies] = useState([]);
+  const [companyId, setCompanyId] = useState("");
+  const [loadingCompanies, setLoadingCompanies] = useState(true);
+  const [companyError, setCompanyError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadCompanies() {
+      try {
+        const response = await companyService.getMaster();
+        const data = response?.data?.data ?? response?.data ?? response;
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.rows)
+            ? data.rows
+            : Array.isArray(data?.items)
+              ? data.items
+              : [];
+
+        if (!mounted) return;
+        const valid = list.filter(item => item?.company_id);
+        setCompanies(valid);
+        // Auto-select only when there is exactly one available company.
+        if (valid.length === 1) setCompanyId(String(valid[0].company_id));
+        if (valid.length === 0) setCompanyError("No companies were returned by Company Master.");
+      } catch (error) {
+        if (!mounted) return;
+        setCompanyError(error?.response?.data?.message || "Unable to load Company Master. Check login and API access.");
+      } finally {
+        if (mounted) setLoadingCompanies(false);
+      }
+    }
+
+    loadCompanies();
+    return () => { mounted = false; };
+  }, []);
+
+  if (loadingCompanies) return <div style={{padding:24}}>Loading companies...</div>;
+  if (companyError) return <div role="alert" style={{padding:24,color:"#b91c1c"}}>{companyError}</div>;
+
+  return (
+    <div>
+      {companies.length > 1 && (
+        <div style={{padding:"12px 20px",background:"#fff",borderRadius:10,margin:"12px 0"}}>
+          <label htmlFor="tool-calibration-company" style={{display:"block",fontWeight:600,marginBottom:6}}>
+            Company
+          </label>
+          <select
+            id="tool-calibration-company"
+            value={companyId}
+            onChange={event => setCompanyId(event.target.value)}
+            style={{padding:10,minWidth:260,border:"1px solid #cbd5e1",borderRadius:6}}
+          >
+            <option value="">Select company</option>
+            {companies.map(item => (
+              <option key={item.company_id} value={item.company_id}>
+                {item.company_name || item.name || item.company_code || item.company_id}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {companyId ? (
+        <ToolCalibration companyId={companyId} />
+      ) : (
+        <div style={{padding:24}}>Select a company to open Tool Calibration.</div>
+      )}
+    </div>
+  );
+}
+
 
 function AppRoutes() {
 
@@ -432,9 +581,9 @@ function AppRoutes() {
 <Route path="/traceability/genealogy" element={<Genealogy />} />
 <Route path="/traceability/rework-repair-trace" element={<ReworkRepairTrace />} />
 <Route path="/traceability/final-trace-report" element={<FinalTraceReport />} />
-<Route path="/tooling/tool-offset-wear" element={<ToolOffsetWear />} />
-<Route path="/tooling/tool-calibration" element={<ToolCalibration />} />
-<Route path="/rules-alerts" element={<RulesAlertsOverview />} />
+<Route path="/tooling/tool-offset-wear" element={<ToolOffsetWearRoute />} />
+<Route path="/tooling/tool-calibration" element={<ToolCalibrationRoute />} />
+<Route path="/rules-alerts" element={<Navigate to="/rules-alerts/rule-engine" replace />} />
 <Route path="/rules-alerts/rule-engine" element={<RuleEngine />} />
 <Route path="/rules-alerts/alert-engine" element={<AlertEngine />} />
 <Route path="/rules-alerts/notification-engine" element={<NotificationEngine />} />

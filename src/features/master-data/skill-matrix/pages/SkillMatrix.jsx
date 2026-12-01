@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/SkillMatrix/SkillMatrix.jsx
 
@@ -21,6 +23,7 @@ import {
 
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -4102,7 +4105,7 @@ function SkillMatrix() {
 
         <>
 
-<div className="skill-matrix container-fluid">
+<div className="skill-matrix container-fluid ox-master-scope">
 
             {/* =================================================
                 TOAST
@@ -4129,28 +4132,8 @@ function SkillMatrix() {
                 HEADER
             ================================================= */}
 
-            <Card className="shadow-sm border-0 mb-4">
-
-                <Card.Body>
-
-                    <Row className="align-items-center g-3">
-
-                        <Col>
-
-                            <h3 className="mb-1">
-                                Skill Matrix
-                            </h3>
-
-                            <small className="text-muted">
-                                Master Data / Skill Matrix
-                            </small>
-
-                        </Col>
-
-
-                        <Col xs="auto">
-
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Skill Matrix" subtitle="Manage operator skills and certifications">
+                <MasterActionGroup>
 
                                 <Button
                                     variant="outline-primary"
@@ -4195,15 +4178,8 @@ function SkillMatrix() {
 
                                 </Button>
 
-                            </div>
-
-                        </Col>
-
-                    </Row>
-
-                </Card.Body>
-
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
 
             {/* =================================================
@@ -4282,7 +4258,7 @@ function SkillMatrix() {
                 SKILL MASTER FORM
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showForm
                 }
@@ -4618,7 +4594,7 @@ function SkillMatrix() {
                 LEVEL CONFIG LIST
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showLevelConfig
                 }
@@ -4711,7 +4687,7 @@ function SkillMatrix() {
                 LEVEL FORM
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showLevelForm
                 }
@@ -5173,7 +5149,7 @@ function SkillMatrix() {
                 CERTIFICATION CONFIG LIST
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCertificationConfig
                 }
@@ -5266,7 +5242,7 @@ function SkillMatrix() {
                 CERTIFICATION FORM
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showCertificationForm
                 }
@@ -6064,7 +6040,7 @@ function SkillMatrix() {
                 EXECUTE
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showExecute
                 }
@@ -6980,7 +6956,7 @@ function SkillMatrix() {
                 RUNTIME
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showRuntime
                 }
@@ -7042,7 +7018,7 @@ function SkillMatrix() {
                 REPORT
             ================================================= */}
 
-            <Modal
+            <Modal className="master-data-drawer"
                 show={
                     showReport
                 }

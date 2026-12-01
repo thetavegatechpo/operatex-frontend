@@ -1,3 +1,5 @@
+import "../../../../shared/components/MasterDataEnterprise.css";
+import MasterActionGroup from "../../../../shared/components/MasterActionGroup.jsx";
 
 // src/pages/PartMaster/PartMaster.jsx
 
@@ -15,6 +17,7 @@ import {
 } from "react-bootstrap";
 import { Plus } from "react-bootstrap-icons";
 
+import { PageHead } from "../../../../shared/ui/Kit.jsx";
 import SearchToolbar from "../../../../shared/components/SearchToolbar.jsx";
 import DataTable from "../../../../shared/components/DataTable.jsx";
 import StatusBadge from "../../../../shared/components/StatusBadge.jsx";
@@ -321,24 +324,32 @@ function PartMaster() {
         }
     };
 
-    const readPartLinks = async (part, availableModels) => {
-        // Read from mapping APIs rather than relying on optional Part Master linked_models.
+    const readPartLinks = async (part) => {
+        // Part Master already returns the authoritative active model-to-part
+        // associations. Avoid one HTTP request per model on every edit.
         setModelLinksLoading(true);
         try {
-            const companyModels = availableModels.filter(m => m.company_id === part.company_id);
-            const results = await Promise.all(companyModels.map(async model => {
-                const response = await modelService.getModelParts(model.model_id, { active_only: false });
-                const data = response?.data?.data;
-                const rows = Array.isArray(data) ? data : Array.isArray(data?.rows) ? data.rows : [];
-                const mapped = rows.find(link => link.part_id === part.part_id && link.mapping_status === "ACTIVE");
-                return mapped ? [model.model_id, String(mapped.quantity_per_model ?? 1)] : null;
-            }));
-            const links = Object.fromEntries(results.filter(Boolean));
-            setModelLinks(links);
-            setOriginalModelLinks({ ...links });
+            const linked = Array.isArray(part.linked_models) ? part.linked_models : null;
+            if (!linked) {
+                // A full record lookup also contains linked_models; never guess
+                // "no links" when the list API omitted this relationship.
+                const result = await partService.getMasterById(part.part_id);
+                const detail = result?.data?.data;
+                if (!Array.isArray(detail?.linked_models)) {
+                    throw new Error("Model relationships were not returned by Part Master");
+                }
+                const values = Object.fromEntries(detail.linked_models.map(x =>
+                    [x.model_id, String(x.quantity_per_model ?? 1)]));
+                setModelLinks(values);
+                setOriginalModelLinks({...values});
+            } else {
+                const values = Object.fromEntries(linked.map(x =>
+                    [x.model_id, String(x.quantity_per_model ?? 1)]));
+                setModelLinks(values);
+                setOriginalModelLinks({...values});
+            }
         } catch (error) {
             showToast(getErrorMessage(error, "Unable to load linked models."), "danger");
-            // Keep editing disabled until mapping state is known.
             setModelLinks(null);
         } finally {
             setModelLinksLoading(false);
@@ -419,13 +430,18 @@ function PartMaster() {
 
     const openAddModal = () => {
         resetForm();
+        // The backend validates company membership. Preselect only when the
+        // authenticated company list has an unambiguous single choice.
+        if (companies.length === 1) {
+            setFormData({...partInitialState, company_id: companies[0].company_id});
+        }
         setShowForm(true);
     };
 
     const openEditModal = part => {
         setModelLinks({});
         setOriginalModelLinks({});
-        readPartLinks(part, models);
+        readPartLinks(part);
         setEditId(part.part_id);
         setFormData({
             company_id: part.company_id || "",
@@ -443,7 +459,8 @@ function PartMaster() {
 
     const savePart = async () => {
         try {
-            if (!formData.company_id || !formData.part_code.trim() || !formData.part_name.trim() || !formData.part_type) {
+            const effectiveCompanyId = companies.length === 1 ? companies[0].company_id : formData.company_id;
+            if (!effectiveCompanyId || !formData.part_code.trim() || !formData.part_name.trim() || !formData.part_type) {
                 showToast("Company, Part Code, Part Name and Part Type are required.", "danger");
                 return;
             }
@@ -462,6 +479,7 @@ function PartMaster() {
             setSaving(true);
             const payload = {
                 ...formData,
+                company_id: effectiveCompanyId,
                 part_code: formData.part_code.trim(),
                 part_name: formData.part_name.trim(),
                 part_type: formData.part_type.toUpperCase(),
@@ -966,7 +984,7 @@ function PartMaster() {
     return (
         <>
 
-<div className="part-master container-fluid">
+<div className="part-master container-fluid ox-master-scope">
             <Toast
                 show={toast.show}
                 onClose={hideToast}
@@ -979,15 +997,8 @@ function PartMaster() {
                 <Toast.Body className="text-white">{toast.message}</Toast.Body>
             </Toast>
 
-            <Card className="shadow-sm border-0 mb-4">
-                <Card.Body>
-                    <Row className="align-items-center g-3">
-                        <Col>
-                            <h3 className="mb-1">Part Master</h3>
-                            <small className="text-muted">Master Data / Part Master</small>
-                        </Col>
-                        <Col xs="auto">
-                            <div className="d-flex gap-2 flex-wrap">
+            <PageHead crumb="MASTER DATA" title="Part Master" subtitle="Manage parts, revisions and attributes">
+                <MasterActionGroup>
                                 <Button
                                     variant="outline-primary"
                                     onClick={() => {
@@ -1011,11 +1022,8 @@ function PartMaster() {
                                 <Button variant="primary" onClick={openAddModal}>
                                     <Plus /> Add Part
                                 </Button>
-                            </div>
-                        </Col>
-                    </Row>
-                </Card.Body>
-            </Card>
+                            </MasterActionGroup>
+            </PageHead>
 
             <SearchToolbar
                 searchText={searchText}
@@ -1046,7 +1054,7 @@ function PartMaster() {
             {/* =========================================================
                 PART MASTER FORM
             ========================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showForm}
                 onHide={() => {
                     resetForm();
@@ -1065,15 +1073,15 @@ function PartMaster() {
                         <Row>
                             <Col md={4}>
                                 <Form.Group className="mb-3">
-                                    <Form.Label>Company *</Form.Label>
-                                    <Form.Select name="company_id" value={formData.company_id} onChange={handleChange} disabled={Boolean(editId)}>
-                                        <option value="">Select Company</option>
-                                        {companies.map(company => (
-                                            <option key={company.company_id} value={company.company_id}>
-                                                {company.company_name}
-                                            </option>
-                                        ))}
-                                    </Form.Select>
+                                    <Form.Label>Company {companies.length === 1 ? '(auto)' : '*'}</Form.Label>
+                                    {companies.length === 1 ? (
+                                        <Form.Control readOnly value={companies[0].company_name} aria-label="Assigned company" />
+                                    ) : (
+                                        <Form.Select name="company_id" value={formData.company_id} onChange={handleChange} disabled={Boolean(editId)}>
+                                            <option value="">Select Company</option>
+                                            {companies.map(company => <option key={company.company_id} value={company.company_id}>{company.company_name}</option>)}
+                                        </Form.Select>
+                                    )}
                                 </Form.Group>
                             </Col>
 
@@ -1141,7 +1149,9 @@ function PartMaster() {
                             </Col>
                         </Row>
 
-                        <Row>
+                        <details className="mb-3 border rounded p-3">
+                            <summary className="fw-semibold" style={{cursor:'pointer'}}>Optional part details</summary>
+                            <Row className="mt-3">
                             <Col md={6}>
                                 <Form.Group className="mb-3">
                                     <Form.Label>Customer Part No</Form.Label>
@@ -1167,8 +1177,9 @@ function PartMaster() {
                             </Col>
                         </Row>
 
+                        </details>
                         <Form.Group className="mb-3">
-                            <Form.Label>Models * (select all applicable models)</Form.Label>
+                            <Form.Label>Compatible models *</Form.Label>
                             <div className="border rounded p-3" style={{ maxHeight: 230, overflowY: "auto" }}>
                                 {modelLinksLoading ? <Spinner animation="border" size="sm" /> :
                                  models.filter(model => model.company_id === formData.company_id && (model.status === "ACTIVE" || model.model_id in (originalModelLinks || {}))).length === 0 ?
@@ -1197,19 +1208,15 @@ function PartMaster() {
                                         </Row>
                                     ))}
                             </div>
-                            <Form.Text>Model links are saved through the existing model–part mapping API. A part can belong to multiple models.</Form.Text>
+                            <Form.Text>Choose the models using this part. The existing model–part mapping API saves the relationship automatically; quantity defaults to 1 and can be adjusted.</Form.Text>
                         </Form.Group>
 
-                        <Form.Group className="mb-3">
-                            <Form.Label>Description</Form.Label>
-                            <Form.Control
-                                as="textarea"
-                                rows={3}
-                                name="description"
-                                value={formData.description}
-                                onChange={handleChange}
-                            />
-                        </Form.Group>
+                        <details className="mb-3 border rounded p-3">
+                            <summary className="fw-semibold" style={{cursor:'pointer'}}>Description (optional)</summary>
+                            <Form.Group className="mt-3">
+                                <Form.Control as="textarea" rows={3} name="description" value={formData.description} onChange={handleChange} />
+                            </Form.Group>
+                        </details>
                     </Form>
                 </Modal.Body>
 
@@ -1238,7 +1245,7 @@ function PartMaster() {
             {/* =========================================================
                 REVISION CONFIG TABLE
             ========================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showRevisionConfig}
                 onHide={() => setShowRevisionConfig(false)}
                 centered
@@ -1279,7 +1286,7 @@ function PartMaster() {
             {/* =========================================================
                 REVISION ADD / EDIT FORM
             ========================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showRevisionForm}
                 onHide={() => {
                     setShowRevisionForm(false);
@@ -1476,7 +1483,7 @@ function PartMaster() {
             {/* =========================================================
                 ATTRIBUTE CONFIG TABLE
             ========================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showAttributeConfig}
                 onHide={() => setShowAttributeConfig(false)}
                 centered
@@ -1517,7 +1524,7 @@ function PartMaster() {
             {/* =========================================================
                 ATTRIBUTE ADD / EDIT FORM
             ========================================================= */}
-            <Modal
+            <Modal className="master-data-drawer"
                 show={showAttributeForm}
                 onHide={() => {
                     setShowAttributeForm(false);
@@ -1738,7 +1745,7 @@ function PartMaster() {
             {/* =========================================================
                 RUNTIME
             ========================================================= */}
-            <Modal show={showRuntime} onHide={() => setShowRuntime(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showRuntime} onHide={() => setShowRuntime(false)} centered size="xl">
                 <Modal.Header closeButton>
                     <Modal.Title>Part Runtime / Event History</Modal.Title>
                 </Modal.Header>
@@ -1758,7 +1765,7 @@ function PartMaster() {
             {/* =========================================================
                 EXECUTE PART EVENT
             ========================================================= */}
-            <Modal show={showExecute} onHide={() => setShowExecute(false)} centered backdrop="static" size="xl">
+            <Modal className="master-data-drawer" show={showExecute} onHide={() => setShowExecute(false)} centered backdrop="static" size="xl">
                 <Modal.Header closeButton>
                     <Modal.Title>Execute Part Event</Modal.Title>
                 </Modal.Header>
@@ -1991,7 +1998,7 @@ function PartMaster() {
             {/* =========================================================
                 REPORT
             ========================================================= */}
-            <Modal show={showReport} onHide={() => setShowReport(false)} centered size="xl">
+            <Modal className="master-data-drawer" show={showReport} onHide={() => setShowReport(false)} centered size="xl">
                 <Modal.Header closeButton>
                     <Modal.Title>Part Report</Modal.Title>
                 </Modal.Header>
